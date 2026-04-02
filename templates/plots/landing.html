@@ -1,0 +1,504 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Muabra – #1 Plot & Apartment Management Software</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --primary:#0f2b5b;--accent:#e8b84b;--green:#27ae60;
+  --text:#1a1a2e;--muted:#6b7280;--border:#e5e7eb;
+  --gradient:linear-gradient(135deg,#0f2b5b 0%,#1a4a9e 100%);
+}
+body{font-family:'Inter',sans-serif;color:var(--text);background:#fff;}
+a{text-decoration:none;color:inherit;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(255,255,255,0.95);
+  border-bottom:1px solid var(--border);
+  padding:0 5%;
+  display:flex;align-items:center;height:70px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 1px 20px rgba(0,0,0,0.08);
+}
+.nav-logo{font-size:1.5rem;font-weight:900;color:red;}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:28px;margin:0 auto;}
+.nav-links a{font-size:0.88rem;font-weight:500;color:var(--muted);transition:color 0.2s;}
+.nav-links a:hover{color:var(--primary);}
+.nav-ctas{display:flex;gap:10px;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-outline{background:transparent;border:1.5px solid var(--primary);color:var(--primary);}
+.btn-outline:hover{background:var(--primary);color:#fff;}
+.btn-primary{background:var(--gradient);color:#fff;box-shadow:0 4px 12px rgba(15,43,91,0.3);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(15,43,91,0.4);}
+.btn-accent{background:linear-gradient(135deg,#e8b84b,#f0c96a);color:var(--primary);font-weight:700;}
+.btn-accent:hover{transform:translateY(-1px);}
+.btn-green{background:linear-gradient(135deg,#27ae60,#2ecc71);color:#fff;}
+.btn-lg{padding:14px 32px;font-size:1rem;border-radius:12px;}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  background:var(--gradient);
+  display:flex;align-items:center;
+  padding:100px 5% 60px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-content{max-width:600px;z-index:1;position:relative;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(232,184,75,0.15);border:1px solid rgba(232,184,75,0.4);
+  color:#e8b84b;border-radius:50px;padding:6px 16px;font-size:0.8rem;font-weight:600;
+  margin-bottom:20px;
+}
+.hero h1{font-size:3rem;font-weight:900;color:#fff;line-height:1.15;margin-bottom:20px;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:1.05rem;color:rgba(255,255,255,0.75);line-height:1.7;margin-bottom:30px;}
+.hero-checks{display:flex;flex-direction:column;gap:8px;margin-bottom:36px;}
+.hero-checks li{list-style:none;color:rgba(255,255,255,0.85);font-size:0.88rem;display:flex;align-items:center;gap:8px;}
+.hero-checks li::before{content:'✓';background:var(--green);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;flex-shrink:0;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.hero-right{flex:1;display:flex;justify-content:center;align-items:center;z-index:1;position:relative;}
+.hero-mockup{
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  border-radius:20px;padding:24px;max-width:480px;width:100%;
+  backdrop-filter:blur(10px);
+}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;}
+.stat-card{background:rgba(255,255,255,0.1);border-radius:12px;padding:16px;text-align:center;}
+.stat-card .num{font-size:1.8rem;font-weight:900;color:#fff;}
+.stat-card .lbl{font-size:0.72rem;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.5px;}
+.stat-card .num span{color:var(--accent);}
+
+/* FEATURES */
+section{padding:80px 5%;}
+.section-badge{display:inline-block;background:#eef2ff;color:var(--primary);border-radius:50px;padding:5px 14px;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+h2.section-title{font-size:2.2rem;font-weight:900;color:var(--primary);margin-bottom:12px;}
+.section-sub{font-size:1rem;color:var(--muted);max-width:560px;}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:50px;}
+.feat-card{
+  background:#fff;border:1.5px solid var(--border);border-radius:16px;
+  padding:28px;transition:all 0.3s;cursor:default;
+}
+.feat-card:hover{border-color:var(--primary);box-shadow:0 10px 40px rgba(15,43,91,0.1);transform:translateY(-4px);}
+.feat-icon{width:52px;height:52px;border-radius:12px;background:var(--gradient);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;margin-bottom:16px;}
+.feat-card h3{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:8px;}
+.feat-card p{font-size:0.83rem;color:var(--muted);line-height:1.6;}
+
+/* HOW IT WORKS */
+.how-bg{background:linear-gradient(135deg,#f8fafc,#eef2ff);}
+.steps-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px;margin-top:50px;}
+.step-card{text-align:center;padding:30px 20px;}
+.step-num{width:56px;height:56px;border-radius:50%;background:var(--gradient);color:#fff;font-size:1.3rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.step-card h3{font-size:0.95rem;font-weight:700;color:var(--primary);margin-bottom:8px;}
+.step-card p{font-size:0.82rem;color:var(--muted);line-height:1.6;}
+
+/* TESTIMONIALS */
+.testimonials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:50px;}
+.testi-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;}
+.testi-card p{font-size:0.87rem;color:var(--muted);line-height:1.7;margin-bottom:16px;font-style:italic;}
+.testi-author{display:flex;align-items:center;gap:10px;}
+.testi-avatar{width:40px;height:40px;border-radius:50%;background:var(--gradient);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.9rem;}
+.testi-name{font-weight:700;font-size:0.87rem;color:var(--primary);}
+.testi-co{font-size:0.75rem;color:var(--muted);}
+.stars{color:#e8b84b;font-size:0.85rem;margin-bottom:10px;}
+
+/* COMPARE */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;}
+.comp-card{border-radius:16px;padding:28px;}
+.comp-card.old{background:#fff5f5;border:1.5px solid #fecaca;}
+.comp-card.new{background:#f0fdf4;border:1.5px solid #86efac;}
+.comp-card h3{font-size:1rem;font-weight:800;margin-bottom:16px;}
+.comp-card.old h3{color:#dc2626;}
+.comp-card.new h3{color:#16a34a;}
+.comp-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:0.83rem;}
+.comp-item i{margin-top:2px;flex-shrink:0;}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;margin-top:40px;}
+.proj-card{border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all 0.3s;}
+.proj-card:hover{box-shadow:0 10px 40px rgba(0,0,0,0.1);transform:translateY(-4px);}
+.proj-img{height:180px;background:var(--gradient);display:flex;align-items:center;justify-content:center;position:relative;}
+.proj-img img{width:100%;height:100%;object-fit:cover;}
+.proj-type-badge{position:absolute;top:12px;left:12px;background:rgba(232,184,75,0.9);color:var(--primary);font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:20px;}
+.proj-body{padding:18px;}
+.proj-body h3{font-size:0.95rem;font-weight:700;color:var(--primary);margin-bottom:4px;}
+.proj-body p{font-size:0.8rem;color:var(--muted);margin-bottom:12px;}
+.proj-stats{display:flex;gap:12px;}
+.proj-stat{font-size:0.75rem;color:var(--muted);}
+.proj-stat strong{color:var(--primary);font-weight:700;}
+.avail-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#27ae60;margin-right:4px;}
+
+/* CTA */
+.cta-section{background:var(--gradient);padding:80px 5%;text-align:center;position:relative;overflow:hidden;}
+.cta-section h2{font-size:2.5rem;font-weight:900;color:#fff;margin-bottom:16px;}
+.cta-section p{font-size:1.05rem;color:rgba(255,255,255,0.75);margin-bottom:36px;}
+.cta-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.cta-checks{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-top:24px;}
+.cta-check{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,0.8);font-size:0.85rem;}
+.cta-check i{color:#e8b84b;}
+
+/* FOOTER */
+footer{background:#0a1628;padding:60px 5% 24px;color:rgba(255,255,255,0.6);}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.footer-logo{font-size:1.4rem;font-weight:900;color:#fff;margin-bottom:12px;}
+.footer-logo span{color:var(--accent);}
+.footer-desc{font-size:0.83rem;line-height:1.7;margin-bottom:16px;}
+.footer-col h5{font-size:0.85rem;font-weight:700;color:#fff;margin-bottom:14px;}
+.footer-col a{display:block;font-size:0.82rem;color:rgba(255,255,255,0.5);margin-bottom:8px;transition:color 0.2s;}
+.footer-col a:hover{color:var(--accent);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.08);padding-top:20px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;}
+.social-links{display:flex;gap:12px;}
+.social-link{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.6);transition:all 0.2s;}
+.social-link:hover{background:var(--accent);color:var(--primary);}
+
+/* Responsive */
+@media(max-width:900px){
+  .hero{flex-direction:column;padding:90px 5% 40px;}
+  .hero-right{display:none;}
+  .hero h1{font-size:2rem;}
+  .compare-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:600px){
+  .nav-links{display:none;}
+  h2.section-title{font-size:1.6rem;}
+  .footer-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">MUABRA <span>CITY</span></div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#projects">Projects</a>
+    <a href="#testimonials">Testimonials</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-ctas">
+    {% if user.is_authenticated %}
+      {% if user.is_agent or user.is_superuser %}
+        <a href="{% url 'plots:agent_dashboard' %}" class="btn btn-outline">Dashboard</a>
+      {% else %}
+        <a href="{% url 'plots:customer_portal' %}" class="btn btn-outline">My Bookings</a>
+      {% endif %}
+      <a href="{% url 'accounts:logout' %}" class="btn btn-primary">Logout</a>
+    {% else %}
+      <a href="{% url 'accounts:login_choice' %}" class="btn btn-outline">Login</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary">Get Started Free</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div>
+      <img src="{% static 'images/muabra_logo.jpeg' %}" alt="Muabra City Developers" style="width:50%;border-radius:12px;" />
+    </div>
+    <div class="hero-badge">
+      <i class="fas fa-star"></i> #1 Plot & Apartment Management Software
+    </div>
+    <h1>Manage Your Real Estate <span>Like Never Before</span></h1>
+    <p>Empower your projects with real-time interactive digital layouts, complete booking management, installment tracking, agent commissions & customer portals — all in one platform.</p>
+    <ul class="hero-checks">
+      <li>Interactive Digital Site Maps with live availability</li>
+      <li>Complete Booking & Payment Installment System</li>
+      <li>Agent Commission & Channel Partner Management</li>
+      <li>Customer Portal with booking history & documents</li>
+      <li>Sales Analytics & Real-time Reports</li>
+    </ul>
+    <div class="hero-btns">
+      <a href="{% url 'plots:sitemap' %}" class="btn btn-accent btn-lg">
+        <i class="fas fa-map"></i> View Live Demo
+      </a>
+      <a href="{% url 'accounts:login_choice' %}" class="btn btn-lg" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);">
+        <i class="fas fa-sign-in-alt"></i> Login to Platform
+      </a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-mockup">
+      <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:14px;margin-bottom:16px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.6);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">Live Project Status</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span style="background:rgba(39,174,96,0.2);border:1px solid #27ae60;color:#27ae60;font-size:0.72rem;padding:4px 10px;border-radius:20px;font-weight:700;">✓ Available: {{ stats.plots }}</span>
+          <span style="background:rgba(231,76,60,0.2);border:1px solid #e74c3c;color:#e74c3c;font-size:0.72rem;padding:4px 10px;border-radius:20px;font-weight:700;">● Sold: {{ stats.sold }}</span>
+        </div>
+      </div>
+      <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:10px;">Platform Statistics</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="num"><span>{{ stats.projects }}</span></div><div class="lbl">Active Projects</div></div>
+        <div class="stat-card"><div class="num"><span>{{ stats.plots }}</span></div><div class="lbl">Total Plots</div></div>
+        <div class="stat-card"><div class="num"><span>{{ stats.sold }}</span></div><div class="lbl">Units Sold</div></div>
+        <div class="stat-card"><div class="num"><span>100%</span></div><div class="lbl">Success Rate</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div style="text-align:center;max-width:700px;margin:0 auto;">
+    <span class="section-badge">Powerful Features</span>
+    <h2 class="section-title">Everything You Need to Manage Real Estate</h2>
+    <p class="section-sub" style="margin:0 auto;">From interactive site maps to full payment management — all in one powerful platform.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon"><i class="fas fa-map"></i></div>
+      <h3>Interactive Digital Site Maps</h3>
+      <p>Real-time color-coded plot maps. Customers click plots to see availability, price & submit enquiries instantly.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:linear-gradient(135deg,#27ae60,#2ecc71);"><i class="fas fa-handshake"></i></div>
+      <h3>Booking & Token System</h3>
+      <p>Complete booking workflow with token collection, agreement tracking, and status management from enquiry to registration.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:linear-gradient(135deg,#9b59b6,#8e44ad);"><i class="fas fa-rupee-sign"></i></div>
+      <h3>Payment & Installment Plans</h3>
+      <p>Milestone-based installment plans, payment tracking, receipts, and automated reminder system.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:linear-gradient(135deg,#e67e22,#f39c12);"><i class="fas fa-users"></i></div>
+      <h3>Agent Commission Management</h3>
+      <p>Link bookings to agents, track commission percentages, manage approval workflows, and record payouts.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:linear-gradient(135deg,#2980b9,#3498db);"><i class="fas fa-user-circle"></i></div>
+      <h3>Customer Portal</h3>
+      <p>Customers log in to view their bookings, payment history, documents, and upcoming reminders.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:linear-gradient(135deg,#e74c3c,#c0392b);"><i class="fas fa-file-alt"></i></div>
+      <h3>Document Management</h3>
+      <p>Attach and manage sale deeds, title deeds, agreements, KYC documents, and registration papers per booking.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:linear-gradient(135deg,#16a085,#1abc9c);"><i class="fas fa-chart-line"></i></div>
+      <h3>Sales Analytics & Reports</h3>
+      <p>Visual dashboards with revenue charts, booking trends, agent performance, and inventory status reports.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:linear-gradient(135deg,#8e44ad,#9b59b6);"><i class="fas fa-calendar-check"></i></div>
+      <h3>Online Site Visit Booking</h3>
+      <p>Customers book site visits online. Agents manage, confirm, and track all visits from a central dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-bg" id="how-it-works">
+  <div style="text-align:center;max-width:700px;margin:0 auto;">
+    <span class="section-badge">Simple Process</span>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub" style="margin:0 auto;">Get your real estate project online and fully managed in 4 simple steps.</p>
+  </div>
+  <div class="steps-row">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3>Setup Your Project</h3>
+      <p>Add your project details, upload the site map image, and configure plots with pricing and facing details.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3>Map Your Plots</h3>
+      <p>Use our visual map editor to draw clickable shapes over your site plan image — takes just minutes.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3>Share With Customers</h3>
+      <p>Share the link. Customers browse the interactive map, check availability, and submit enquiries directly.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h3>Manage Everything</h3>
+      <p>Track bookings, collect payments, manage documents, pay agent commissions, and view analytics — all from one dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section>
+  <div style="text-align:center;max-width:700px;margin:0 auto;">
+    <span class="section-badge">Why Muabra?</span>
+    <h2 class="section-title">Traditional Methods vs Muabra</h2>
+  </div>
+  <div class="compare-grid">
+    <div class="comp-card old">
+      <h3><i class="fas fa-times-circle"></i> Old Way</h3>
+      <div class="comp-item"><i class="fas fa-times" style="color:#dc2626;"></i><span>Manual Excel spreadsheets for plot tracking</span></div>
+      <div class="comp-item"><i class="fas fa-times" style="color:#dc2626;"></i><span>Phone calls to check plot availability</span></div>
+      <div class="comp-item"><i class="fas fa-times" style="color:#dc2626;"></i><span>Paper-based booking and payment receipts</span></div>
+      <div class="comp-item"><i class="fas fa-times" style="color:#dc2626;"></i><span>Manual agent commission calculations</span></div>
+      <div class="comp-item"><i class="fas fa-times" style="color:#dc2626;"></i><span>No customer self-service portal</span></div>
+      <div class="comp-item"><i class="fas fa-times" style="color:#dc2626;"></i><span>Zero real-time visibility on sales</span></div>
+    </div>
+    <div class="comp-card new">
+      <h3><i class="fas fa-check-circle"></i> Muabra Way</h3>
+      <div class="comp-item"><i class="fas fa-check" style="color:#16a34a;"></i><span>Real-time interactive digital site map</span></div>
+      <div class="comp-item"><i class="fas fa-check" style="color:#16a34a;"></i><span>Instant plot availability visible to everyone</span></div>
+      <div class="comp-item"><i class="fas fa-check" style="color:#16a34a;"></i><span>Digital bookings with installment plans</span></div>
+      <div class="comp-item"><i class="fas fa-check" style="color:#16a34a;"></i><span>Automated commission tracking & payouts</span></div>
+      <div class="comp-item"><i class="fas fa-check" style="color:#16a34a;"></i><span>Customer login with full booking history</span></div>
+      <div class="comp-item"><i class="fas fa-check" style="color:#16a34a;"></i><span>Live analytics & revenue dashboards</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+{% if projects %}
+<section style="background:#f8fafc;" id="projects">
+  <div style="text-align:center;max-width:700px;margin:0 auto;">
+    <span class="section-badge">Live Projects</span>
+    <h2 class="section-title">Active Real Estate Projects</h2>
+  </div>
+  <div class="projects-grid">
+    {% for project in projects %}
+    <a href="{% url 'plots:sitemap' project.id %}" class="proj-card" style="display:block;color:inherit;">
+      <div class="proj-img">
+  {% if project.map_image %}
+  <img src="{{ project.map_image.url }}" alt="{{ project.name }}" style="width:100%;height:100%;object-fit:cover;">
+  {% elif project.thumbnail %}
+  <img src="{{ project.thumbnail.url }}" alt="{{ project.name }}">
+  {% else %}
+  <div style="text-align:center;color:rgba(255,255,255,0.5);">
+    <i class="fas fa-building" style="font-size:2.5rem;display:block;margin-bottom:8px;"></i>
+    <span style="font-size:0.8rem;">{{ project.get_project_type_display }}</span>
+  </div>
+  {% endif %}
+  <div class="proj-type-badge">{{ project.get_project_type_display }}</div>
+</div>
+      <div class="proj-body">
+        <h3>{{ project.name }}</h3>
+        <p><i class="fas fa-map-marker-alt" style="color:#e74c3c;"></i> {{ project.location }}</p>
+        {% with stats=project.get_stats %}
+        <div class="proj-stats">
+          <div class="proj-stat"><span class="avail-dot"></span>Available: <strong>{{ stats.available }}</strong></div>
+          <div class="proj-stat">Total: <strong>{{ stats.total }}</strong></div>
+          <div class="proj-stat">Sold: <strong>{{ stats.sold }}</strong></div>
+        </div>
+        {% endwith %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:32px;">
+    <a href="{% url 'plots:sitemap' %}" class="btn btn-primary btn-lg">View All Projects →</a>
+  </div>
+</section>
+{% endif %}
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div style="text-align:center;max-width:700px;margin:0 auto;">
+    <span class="section-badge">Client Success</span>
+    <h2 class="section-title">What Our Clients Say</h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p>"The interactive site map completely transformed how customers engage with our project. Enquiries went up 3x in the first month alone!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar">P</div>
+        <div><div class="testi-name">Prathista Infra</div><div class="testi-co">Real Estate Developer</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p>"Payment installment tracking and agent commission management saved us 15+ hours every week. Everything is organized perfectly."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div><div class="testi-name">Angel Infra Projects</div><div class="testi-co">Infrastructure Developer</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p>"Our project launch sold 92% inventory on day one. The real-time updates and booking system handled everything seamlessly."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">G</div>
+        <div><div class="testi-name">Gorantla Group</div><div class="testi-co">Property Development</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <h2>Ready to Transform Your Business?</h2>
+  <p>Join hundreds of leading developers who have revolutionized their project management</p>
+  <div class="cta-btns">
+    <a href="{% url 'accounts:register' %}" class="btn btn-accent btn-lg">
+      <i class="fas fa-rocket"></i> Get Started Free
+    </a>
+    <a href="{% url 'plots:sitemap' %}" class="btn btn-lg" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);">
+      <i class="fas fa-eye"></i> View Live Demo
+    </a>
+  </div>
+  <div class="cta-checks">
+    <div class="cta-check"><i class="fas fa-check-circle"></i> Free to use</div>
+    <div class="cta-check"><i class="fas fa-check-circle"></i> No credit card required</div>
+    <div class="cta-check"><i class="fas fa-check-circle"></i> Setup in minutes</div>
+    <div class="cta-check"><i class="fas fa-check-circle"></i> Full feature access</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">MUABRA <span>Realty</span></div>
+      <p class="footer-desc">Leading real estate management platform. Interactive digital layouts, complete booking management, and powerful analytics — all in one place.</p>
+      <div class="social-links">
+        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Platform</h5>
+      <a href="{% url 'plots:sitemap' %}">Projects</a>
+      <a href="{% url 'accounts:login_choice' %}">Login</a>
+      <a href="{% url 'accounts:register' %}">Register</a>
+      <a href="{% url 'plots:agent_dashboard' %}">Agent Dashboard</a>
+    </div>
+    <div class="footer-col">
+      <h5>Features</h5>
+      <a href="#">Interactive Maps</a>
+      <a href="#">Booking System</a>
+      <a href="#">Payment Plans</a>
+      <a href="#">Analytics</a>
+    </div>
+    <div class="footer-col">
+      <h5>Support</h5>
+      <a href="#">Documentation</a>
+      <a href="#">Contact Us</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Muabra Realty. All rights reserved.</span>
+    <span style="color:rgba(255,255,255,0.3);">Built with ❤️ Famm Tech </span>
+  </div>
+</footer>
+
+</body>
+</html>

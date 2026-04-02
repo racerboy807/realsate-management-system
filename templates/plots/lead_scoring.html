@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Lead Scoring Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold text-primary mb-1">🎯 Lead Scoring Dashboard</h4>
+      <p class="text-muted mb-0">AI-ranked leads based on interest, visits & budget match</p>
+    </div>
+    <a href="{% url 'plots:export_enquiries' %}" class="btn btn-success btn-sm">⬇️ Export Leads</a>
+  </div>
+
+  <!-- Grade Filter Cards -->
+  <div class="row g-3 mb-4">
+    {% for grade, color in "A,success|B,primary|C,warning|D,danger"|split_pipes %}
+    {% endfor %}
+    <div class="col-md-3">
+      <a href="?grade=A" class="text-decoration-none">
+        <div class="card border-0 shadow-sm {% if grade_filter == 'A' %}border border-success{% endif %}">
+          <div class="card-body text-center">
+            <div class="fs-1 fw-bold text-success">{{ grade_counts.A }}</div>
+            <div><span class="badge bg-success fs-6 px-3">Grade A</span></div>
+            <div class="text-muted small mt-1">Hot Leads (80-100)</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-3">
+      <a href="?grade=B" class="text-decoration-none">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center">
+            <div class="fs-1 fw-bold text-primary">{{ grade_counts.B }}</div>
+            <div><span class="badge bg-primary fs-6 px-3">Grade B</span></div>
+            <div class="text-muted small mt-1">Warm Leads (60-79)</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-3">
+      <a href="?grade=C" class="text-decoration-none">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center">
+            <div class="fs-1 fw-bold text-warning">{{ grade_counts.C }}</div>
+            <div><span class="badge bg-warning text-dark fs-6 px-3">Grade C</span></div>
+            <div class="text-muted small mt-1">Cool Leads (40-59)</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-3">
+      <a href="?grade=D" class="text-decoration-none">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center">
+            <div class="fs-1 fw-bold text-danger">{{ grade_counts.D }}</div>
+            <div><span class="badge bg-danger fs-6 px-3">Grade D</span></div>
+            <div class="text-muted small mt-1">Cold Leads (0-39)</div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  {% if grade_filter %}
+  <div class="mb-3">
+    <a href="?" class="btn btn-outline-secondary btn-sm">✕ Clear Filter</a>
+    <span class="ms-2 text-muted">Showing Grade {{ grade_filter }} leads</span>
+  </div>
+  {% endif %}
+
+  <!-- Leads Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Score</th>
+            <th>Grade</th>
+            <th>Site Visits</th>
+            <th>Follow-ups</th>
+            <th>Budget Match</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for enq in enquiries %}
+          {% with score=enq.lead_score %}
+          <tr>
+            <td class="fw-bold text-muted">{{ forloop.counter }}</td>
+            <td>
+              <div class="fw-semibold">{{ enq.name }}</div>
+              <div class="text-muted small">{{ enq.created_at|date:"d M Y" }}</div>
+            </td>
+            <td>{{ enq.phone }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:8px; width:80px;">
+                  <div class="progress-bar
+                    {% if score.score >= 80 %}bg-success
+                    {% elif score.score >= 60 %}bg-primary
+                    {% elif score.score >= 40 %}bg-warning
+                    {% else %}bg-danger{% endif %}"
+                    style="width:{{ score.score }}%">
+                  </div>
+                </div>
+                <strong>{{ score.score }}</strong>
+              </div>
+            </td>
+            <td>
+              <span class="badge
+                {% if score.grade == 'A' %}bg-success
+                {% elif score.grade == 'B' %}bg-primary
+                {% elif score.grade == 'C' %}bg-warning text-dark
+                {% else %}bg-danger{% endif %} px-3 py-2">
+                {{ score.grade }}
+              </span>
+            </td>
+            <td>{{ score.site_visits_count }}</td>
+            <td>{{ score.followups_count }}</td>
+            <td>
+              {% if score.budget_match %}
+              ✅ Yes
+              {% else %}
+              ❌ No
+              {% endif %}
+            </td>
+            <td>
+              <a href="#" class="btn btn-sm btn-outline-primary">📞 Call</a>
+              <a href="https://wa.me/91{{ enq.phone }}" target="_blank"
+                 class="btn btn-sm btn-outline-success">💬 WhatsApp</a>
+            </td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr><td colspan="9" class="text-center py-4 text-muted">No enquiries found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

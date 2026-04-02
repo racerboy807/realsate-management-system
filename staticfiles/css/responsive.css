@@ -1,0 +1,294 @@
+/* ═══════════════════════════════════════════════════════════════════
+   MUABRA CITY DEVELOPERS — MASTER RESPONSIVE CSS v2
+   File: muabra/static/css/responsive.css
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── GLOBAL RESETS ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: hidden; scroll-behavior: smooth; }
+body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+img  { max-width: 100%; height: auto; }
+
+/* ── MOBILE SIDEBAR TOGGLE (base.html) ─────────────────────────── */
+.mob-sidebar-btn {
+  display: none;
+  background: none; border: none;
+  font-size: 1.35rem; cursor: pointer;
+  padding: 5px 9px; color: #475569;
+  border-radius: 7px; line-height: 1;
+  flex-shrink: 0;
+}
+.mob-sidebar-btn:hover { background: #f1f5f9; }
+.mob-sidebar-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.45); z-index: 897;
+}
+.mob-sidebar-overlay.active { display: block; }
+
+/* ── SITEMAP MOBILE PANEL FAB ───────────────────────────────────── */
+.map-fab {
+  display: none;
+  position: fixed; bottom: 86px; left: 14px;
+  z-index: 398; width: 52px; height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#273272,#2575fc);
+  color: #fff; border: none; font-size: 1.2rem;
+  cursor: pointer;
+  align-items: center; justify-content: center;
+  box-shadow: 0 6px 24px rgba(37,50,114,.45);
+  transition: transform .2s;
+}
+.map-fab:hover { transform: scale(1.08); }
+.map-fab-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.42); z-index: 397;
+}
+.map-fab-overlay.active { display: block; }
+
+/* ══════════════════════════════════════════════════════════════════
+   TABLET ≤ 1024px
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .topnav-links a, .nav-links a {
+    padding: 5px 9px !important; font-size: .76rem !important;
+  }
+  .kpi-grid { grid-template-columns: repeat(3,1fr) !important; }
+  .booking-header { flex-direction: column !important; gap: 12px !important; }
+  .bh-status { align-items: flex-start !important; }
+  .two-col { grid-template-columns: 1fr !important; }
+  .sticky-sidebar { position: static !important; top: auto !important; }
+  .emi-grid { grid-template-columns: 1fr !important; }
+  .projects-grid { grid-template-columns: repeat(2,1fr) !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MOBILE ≤ 768px
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* BASE SIDEBAR */
+  .mob-sidebar-btn { display: flex !important; align-items: center; }
+  .sidebar {
+    transform: translateX(-100%) !important;
+    transition: transform .28s ease !important;
+    z-index: 900 !important; width: 270px !important;
+  }
+  .sidebar.open {
+    transform: translateX(0) !important;
+    box-shadow: 6px 0 32px rgba(0,0,0,.18) !important;
+  }
+  .main-content { margin-left: 0 !important; }
+  .topbar { padding: 0 10px !important; gap: 8px !important; }
+  .topbar .search-box { display: none !important; }
+  .topbar-actions { gap: 6px !important; }
+
+  /* TOPNAV */
+  .topnav { padding: 0 10px !important; height: 54px !important; }
+  .topnav-links {
+    overflow-x: auto; flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch; gap: 2px !important;
+  }
+  .topnav-links::-webkit-scrollbar { display: none; }
+  .topnav-links a {
+    padding: 5px 8px !important; font-size: .72rem !important;
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* NAVBAR (poppins pages) */
+  .navbar { padding: 0 10px !important; height: 58px !important; }
+  .navbar-brand img { height: 36px !important; }
+  .nav-links { overflow-x: auto; flex-wrap: nowrap; gap: 2px !important; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a {
+    padding: 5px 8px !important; font-size: .72rem !important;
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* PAGE HERO */
+  .page-hero { padding: 20px 12px !important; }
+  .page-hero h1 { font-size: 1.2rem !important; }
+  .page-hero p  { font-size: 12px !important; }
+  .projects-hero { padding: 26px 12px !important; }
+  .projects-hero h1 { font-size: 1.4rem !important; }
+
+  /* PADDING */
+  .page-content { padding: 12px !important; }
+  .main-wrap    { padding: 14px 12px !important; }
+  .page-wrap    { padding: 12px !important; }
+  .projects-wrap { padding: 18px 12px !important; }
+
+  /* SITEMAP */
+  .map-fab { display: flex !important; }
+  .map-page { height: calc(100vh - 54px) !important; }
+  .map-area { flex: 1 !important; }
+  .side-panel {
+    position: fixed !important; top: 0 !important; right: 0 !important;
+    width: 82vw !important; max-width: 305px !important; height: 100vh !important;
+    z-index: 399 !important; transform: translateX(100%) !important;
+    transition: transform .28s ease !important;
+    border-left: 1px solid #e8e8e0 !important;
+    background: #fff !important;
+  }
+  .side-panel.open {
+    transform: translateX(0) !important;
+    box-shadow: -6px 0 32px rgba(0,0,0,.18) !important;
+  }
+  .top-bar {
+    flex-wrap: nowrap !important; overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 6px 8px !important; gap: 4px !important; height: auto !important;
+  }
+  .top-bar::-webkit-scrollbar { display: none; }
+  .top-bar > * { flex-shrink: 0 !important; white-space: nowrap !important; }
+  .project-name-bar { font-size: .85rem !important; }
+  .bar-actions { margin-left: 0 !important; }
+  .spill { padding: 4px 9px !important; font-size: .68rem !important; }
+  .spill-icon { display: none !important; }
+  .btn-ghost { padding: 5px 10px !important; font-size: .72rem !important; }
+  .btn-site-visit { padding: 7px 12px !important; font-size: .76rem !important; }
+  .zoom-ctrl { right: 8px !important; bottom: 72px !important; top: auto !important; transform: none !important; }
+  .bottom-tabs { display: none !important; }
+  .north-arrow { display: none !important; }
+
+  /* SITEMAP MODAL → BOTTOM SHEET */
+  .modal-overlay { align-items: flex-end !important; padding: 0 !important; }
+  .modal-box {
+    width: 100% !important; max-width: 100% !important;
+    border-radius: 20px 20px 0 0 !important; max-height: 90vh !important;
+  }
+  .mhero { border-radius: 20px 20px 0 0 !important; padding: 16px 16px 14px !important; }
+  .mhero-num { font-size: 1.7rem !important; }
+  .mbody { padding: 14px 16px 20px !important; }
+  .mprice-val { font-size: 1.5rem !important; }
+  .minfo-grid { gap: 6px !important; }
+  .sts-btns { display: grid !important; grid-template-columns: repeat(3,1fr) !important; gap: 5px !important; }
+  .sts-btn { font-size: .67rem !important; padding: 6px 3px !important; text-align: center !important; }
+  .agent-action-btns { flex-wrap: wrap !important; gap: 6px !important; }
+  .agent-action-btns .btn-sm { flex: 1 !important; min-width: 80px !important; justify-content: center !important; }
+
+  /* DASHBOARD STATS */
+  .stat-box { padding: 12px !important; gap: 10px !important; }
+  .stat-num { font-size: 1.25rem !important; }
+
+  /* PROJECT LIST */
+  .projects-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+  .stats-row { grid-template-columns: repeat(4,1fr) !important; }
+
+  /* BOOKING LIST */
+  .tbl-overflow, .table-wrap, div[style*="overflow-x:auto"] {
+    overflow-x: auto !important; -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* BOOKING DETAIL */
+  .booking-header { padding: 16px !important; flex-direction: column !important; }
+  .payment-bar-wrap { min-width: unset !important; width: 100% !important; }
+  .bh-left h2 { font-size: 1.3rem !important; }
+  .info-grid { grid-template-columns: repeat(2,1fr) !important; padding: 14px !important; gap: 10px !important; }
+  .tabs { overflow-x: auto !important; flex-wrap: nowrap !important; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { flex-shrink: 0 !important; white-space: nowrap !important; padding: 8px 14px !important; font-size: .78rem !important; }
+  table.data-table th { padding: 8px !important; font-size: .65rem !important; }
+  table.data-table td { padding: 8px !important; font-size: .78rem !important; }
+  .pay-modal-box { width: 95vw !important; padding: 20px 14px !important; }
+  .pay-tab-btn { flex: 1 !important; font-size: .75rem !important; padding: 8px 4px !important; }
+  .pay-type-btns { flex-wrap: wrap !important; gap: 6px !important; }
+  .form-row { grid-template-columns: 1fr !important; }
+  .form-row.two { grid-template-columns: 1fr 1fr !important; }
+
+  /* CREATE BOOKING */
+  .pm-grid { grid-template-columns: repeat(3,1fr) !important; gap: 8px !important; }
+  .pm-card { padding: 10px 4px !important; }
+  .pm-icon { font-size: 1.2rem !important; }
+  .pm-name { font-size: .68rem !important; }
+  .steps { overflow-x: auto !important; flex-wrap: nowrap !important; }
+  .steps::-webkit-scrollbar { display: none; }
+  .step { flex-shrink: 0 !important; }
+  .step-label { font-size: 9px !important; }
+  .plot-info-grid { grid-template-columns: repeat(3,1fr) !important; }
+  .price-summary { padding: 14px !important; }
+
+  /* SALES LEADS */
+  .kpi-grid { grid-template-columns: repeat(2,1fr) !important; gap: 10px !important; }
+  .kpi-value { font-size: 1.5rem !important; }
+  .filters-bar { flex-direction: column !important; padding: 12px !important; gap: 8px !important; }
+  .search-input { width: 100% !important; min-width: unset !important; }
+  .filter-sel, .btn-filter, .btn-add-lead { width: 100% !important; margin-left: 0 !important; }
+  .table-card { overflow-x: auto !important; }
+  .table-card table { min-width: 800px !important; }
+  .modal { width: 95vw !important; padding: 20px 14px !important; }
+  .modal-btns { flex-direction: column !important; gap: 8px !important; }
+  .btn-save, .btn-cancel { width: 100% !important; }
+
+  /* PAYMENT RECEIPT */
+  .receipt-wrap { padding: 0 10px 32px !important; }
+  .receipt { border-radius: 12px !important; }
+  .print-bar { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+  .print-bar a, .print-bar button { justify-content: center !important; text-align: center !important; }
+
+  /* PAYMENT SUCCESS */
+  .success-card {
+    padding: 32px 18px !important; width: 92% !important;
+  }
+  .success-card h1 { font-size: 1.35rem !important; }
+  .success-card .btn { display: block !important; text-align: center !important; }
+
+  /* EMI CALCULATOR */
+  .emi-grid { grid-template-columns: 1fr !important; }
+  .emi-big-val { font-size: 2.2rem !important; }
+  .breakdown { grid-template-columns: repeat(3,1fr) !important; }
+  .emi-actions { flex-direction: column !important; }
+  .btn-wa, .btn-book { width: 100% !important; }
+
+  /* ANALYTICS */
+  .analytics-kpi { grid-template-columns: repeat(2,1fr) !important; }
+  .chart-row { grid-template-columns: 1fr !important; }
+
+  /* BOOTSTRAP MODAL */
+  .modal-dialog { margin: 8px auto !important; max-width: calc(100vw - 16px) !important; }
+  .modal-body   { padding: 14px !important; }
+  .modal-header { padding: 12px 14px !important; }
+  .modal-footer { flex-wrap: wrap !important; gap: 8px !important; }
+  .modal-footer .btn { flex: 1 !important; justify-content: center !important; min-width: 100px !important; }
+
+  /* GLOBAL FORM */
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="number"], input[type="date"], input[type="password"],
+  select, textarea { font-size: 16px !important; }
+
+  .alerts-fixed { right: 10px !important; left: 10px !important; max-width: unset !important; }
+  .hide-mobile { display: none !important; }
+  .show-mobile { display: flex !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SMALL MOBILE ≤ 480px
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .mhero-num  { font-size: 1.45rem !important; }
+  .mprice-val { font-size: 1.3rem !important; }
+  .sts-btns   { grid-template-columns: repeat(2,1fr) !important; }
+  .kpi-grid   { grid-template-columns: repeat(2,1fr) !important; }
+  .pm-grid    { grid-template-columns: repeat(2,1fr) !important; }
+  .projects-grid { grid-template-columns: 1fr !important; }
+  .step-label { display: none !important; }
+  .step-circle { width: 26px !important; height: 26px !important; font-size: 10px !important; }
+  .page-hero h1, .projects-hero h1 { font-size: 1.1rem !important; }
+  .info-grid { grid-template-columns: 1fr 1fr !important; }
+  .breakdown { grid-template-columns: 1fr 1fr !important; }
+  .emi-big-val { font-size: 1.9rem !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PRINT
+   ══════════════════════════════════════════════════════════════════ */
+@media print {
+  .topnav,.navbar,.top-bar,.topbar,.sidebar,.nav-links,
+  .no-print,.zoom-ctrl,.bottom-tabs,.map-fab,
+  .mob-sidebar-btn,.bar-actions,.agent-panel,.tabs,
+  .alerts-fixed,.back-btn-wrap,.mob-nav-panel,
+  .mob-nav-overlay { display: none !important; }
+  body { background: #fff !important; }
+  .main-content { margin-left: 0 !important; padding: 0 !important; }
+  .page-wrap,.main-wrap { padding: 0 !important; max-width: 100% !important; }
+  .receipt { box-shadow: none !important; border: 1px solid #ddd !important; }
+}

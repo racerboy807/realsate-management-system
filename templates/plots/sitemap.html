@@ -1,0 +1,823 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ project.name }} - Site Map | Muabra Realty</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5f5f0; font-family: 'DM Sans', sans-serif; }
+
+  .top-bar {
+    background: #fff;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e8e8e0;
+    position: sticky; top: 0; z-index: 200;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  }
+  .project-name-bar {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: #1a1a1a;
+    margin-right: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .spill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 30px;
+    font-size: 0.76rem; font-weight: 700;
+    cursor: pointer; border: 2px solid transparent;
+    transition: all 0.18s; user-select: none;
+  }
+  .spill:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+  .spill.active { box-shadow: 0 0 0 3px rgba(0,0,0,0.15); transform: translateY(-1px); }
+  .spill-icon { width: 16px; height: 16px; border-radius: 50%; display:flex; align-items:center; justify-content:center; background: rgba(255,255,255,0.35); font-size: 0.65rem; }
+  .sp-total    { background: #2c3e50; color: #fff; }
+  .sp-avail    { background: #1db954; color: #fff; }
+  .sp-booked   { background: #ff9500; color: #fff; }
+  .sp-sold     { background: #ff3b30; color: #fff; }
+  .sp-reserved { background: #af52de; color: #fff; }
+  .bar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .btn-ghost {
+    background: transparent; color: #555;
+    border: 1.5px solid #ddd; border-radius: 8px;
+    padding: 7px 14px; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { border-color: #999; color: #111; }
+  .btn-site-visit {
+    background: #0a6cff; color: #fff; border: none; border-radius: 8px;
+    padding: 9px 20px; font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: all 0.15s;
+  }
+  .btn-site-visit:hover { background: #0052cc; color: #fff; }
+
+  .map-page { display: flex; height: calc(100vh - 57px); overflow: hidden; }
+  .map-area { flex: 1; position: relative; overflow: hidden; background: #e8e4dc; cursor: grab; }
+  .map-area:active { cursor: grabbing; }
+  #mapSvgWrap { position: absolute; transform-origin: top left; }
+  #mapBg { display: block; user-select: none; -webkit-user-drag: none; }
+  #plotsOverlay { position: absolute; top: 0; left: 0; pointer-events: none; }
+  #plotsOverlay .plot-shape {
+    pointer-events: all; cursor: pointer; opacity: 0.78;
+    stroke: rgba(255,255,255,0.5); stroke-width: 1; transition: opacity 0.15s;
+  }
+  #plotsOverlay .plot-shape:hover {
+    opacity: 1; stroke: #fff; stroke-width: 2;
+    filter: brightness(1.1) drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+  }
+  #plotsOverlay .plot-shape.dimmed { opacity: 0.1 !important; }
+  #plotsOverlay .plot-shape.highlighted {
+    opacity: 1 !important; stroke: #fff !important; stroke-width: 2.5 !important;
+    filter: brightness(1.15) drop-shadow(0 0 10px rgba(255,255,255,0.8));
+  }
+  .plot-label-text {
+    pointer-events: none; font-family: 'DM Sans', sans-serif; font-weight: 700;
+    fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,0.4); stroke-width: 2.5px;
+  }
+  .map-placeholder {
+    width: 100%; height: 100%;
+    background: linear-gradient(145deg, #c8d8c0, #a0b898);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(0,0,0,0.3); font-size: 0.9rem;
+  }
+
+  #plotTooltip {
+    position: fixed; z-index: 9999;
+    background: rgba(255,255,255,0.97); color: #111;
+    border-radius: 10px; padding: 12px 18px; min-width: 220px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18); pointer-events: none;
+    display: none; border: 1px solid rgba(0,0,0,0.08);
+  }
+  .tt-top { font-size: 0.85rem; font-weight: 700; color: #111; border-bottom: 1px solid #f0f0f0; padding-bottom: 8px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .tt-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .tt-row { font-size: 0.78rem; color: #555; display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .tt-row strong { color: #111; }
+  .tt-price { margin-top: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; font-size: 0.78rem; color: #555; }
+  .tt-price .pv { font-size: 1.05rem; font-weight: 800; color: #0a6cff; }
+  .tt-hint { font-size: 0.68rem; color: #bbb; text-align: center; margin-top: 7px; }
+
+  .zoom-ctrl { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; z-index: 50; }
+  .zoom-btn { width: 36px; height: 36px; background: #fff; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem; font-weight: 700; color: #444; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.1); transition: all 0.12s; }
+  .zoom-btn:hover { background: #f0f0f0; }
+  .north-arrow { position: absolute; top: 14px; left: 14px; z-index: 50; }
+  .bottom-tabs { position: absolute; bottom: 16px; right: 64px; display: flex; gap: 0; z-index: 50; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden; border: 1px solid #e8e8e8; }
+  .btab { padding: 10px 20px; font-size: 0.72rem; font-weight: 700; cursor: pointer; color: #888; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: all 0.15s; border-right: 1px solid #f0f0f0; min-width: 80px; }
+  .btab:last-child { border-right: none; }
+  .btab i { font-size: 1rem; }
+  .btab:hover { background: #f8f8f8; color: #333; }
+  .btab.active { background: #0a6cff; color: #fff; }
+
+  .side-panel { width: 270px; background: #fff; border-left: 1px solid #e8e8e0; display: flex; flex-direction: column; overflow: hidden; }
+  .side-hdr { padding: 14px 16px 10px; border-bottom: 1px solid #f0f0f0; font-weight: 700; font-size: 0.88rem; color: #111; }
+  .side-search { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; }
+  .side-search input { width: 100%; border: 1.5px solid #ebebeb; border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; outline: none; font-family: 'DM Sans', sans-serif; background: #fafafa; }
+  .side-search input:focus { border-color: #0a6cff; background: #fff; }
+  .plot-list { flex: 1; overflow-y: auto; }
+  .pli { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f8f8f8; transition: background 0.1s; }
+  .pli:hover { background: #f8f8fc; }
+  .pli.active { background: #eef4ff; }
+  .pli-color { width: 6px; height: 36px; border-radius: 3px; flex-shrink: 0; }
+  .pli-num { font-weight: 700; font-size: 0.85rem; color: #111; }
+  .pli-info { font-size: 0.7rem; color: #999; }
+  .pli-badge { margin-left: auto; flex-shrink: 0; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; font-weight: 700; text-transform: uppercase; color: #fff; }
+  .plot-list::-webkit-scrollbar { width: 4px; }
+  .plot-list::-webkit-scrollbar-track { background: #f8f8f8; }
+  .plot-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 3000; align-items: center; justify-content: center; backdrop-filter: blur(3px); }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; border-radius: 16px; width: 95%; max-width: 480px; box-shadow: 0 30px 80px rgba(0,0,0,0.25); animation: popUp 0.2s ease; max-height: 92vh; overflow-y: auto; }
+  @keyframes popUp { from { transform: scale(0.9) translateY(20px); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .mhero { background: linear-gradient(135deg, #0a1628 0%, #1a3a6e 100%); color: #fff; padding: 22px 24px 20px; position: relative; border-radius: 16px 16px 0 0; }
+  .mhero-proj { font-size: 0.72rem; opacity: 0.5; letter-spacing: 0.5px; text-transform: uppercase; }
+  .mhero-num { font-family: 'DM Serif Display', serif; font-size: 2.2rem; margin-top: 2px; }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.12); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .modal-close:hover { background: rgba(255,255,255,0.25); }
+  .mbody { padding: 20px 22px; }
+  .mstatus-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .mstatus-badge { padding: 4px 14px; border-radius: 20px; color: #fff; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
+  .mprice-box { background: #f8faff; border: 1px solid #e0eaff; border-radius: 12px; padding: 16px 18px; text-align: center; margin-bottom: 16px; }
+  .mprice-lbl { font-size: 0.72rem; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .mprice-val { font-family: 'DM Serif Display', serif; font-size: 2rem; color: #0a6cff; }
+  .mprice-sub { font-size: 0.72rem; color: #aaa; margin-top: 4px; }
+  .minfo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .minfo-cell { background: #fafafa; border-radius: 8px; padding: 10px 12px; border: 1px solid #f0f0f0; }
+  .minfo-lbl { font-size: 0.65rem; text-transform: uppercase; color: #bbb; letter-spacing: 0.5px; }
+  .minfo-val { font-size: 0.92rem; font-weight: 700; color: #111; margin-top: 3px; }
+  .enq-section { border-top: 1px solid #f0f0f0; padding-top: 16px; }
+  .enq-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #bbb; letter-spacing: 1px; margin-bottom: 12px; }
+  .enq-input { width: 100%; border: 1.5px solid #ebebeb; border-radius: 8px; padding: 10px 13px; font-size: 0.85rem; outline: none; margin-bottom: 8px; font-family: 'DM Sans', sans-serif; background: #fafafa; transition: border 0.15s; }
+  .enq-input:focus { border-color: #0a6cff; background: #fff; }
+  .btn-enq { background: #0a6cff; color: #fff; border: none; border-radius: 10px; width: 100%; padding: 12px; font-weight: 700; cursor: pointer; font-size: 0.9rem; font-family: 'DM Sans', sans-serif; transition: background 0.15s; }
+  .btn-enq:hover { background: #0052cc; }
+
+  /* Agent panel */
+  .agent-panel { background: #fffbf0; border: 1px solid #ffe5a0; border-radius: 10px; padding: 14px; margin-top: 14px; }
+  .agent-panel-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .sts-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sts-btn { padding: 5px 12px; border-radius: 7px; border: 2px solid; background: #fff; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.12s; font-family: 'DM Sans', sans-serif; }
+  .sts-btn:hover { color: #fff !important; }
+  .sts-btn.available { border-color:#1db954; color:#1db954; } .sts-btn.available:hover { background:#1db954; }
+  .sts-btn.booked    { border-color:#ff9500; color:#ff9500; } .sts-btn.booked:hover    { background:#ff9500; }
+  .sts-btn.sold      { border-color:#ff3b30; color:#ff3b30; } .sts-btn.sold:hover      { background:#ff3b30; }
+  .sts-btn.reserved  { border-color:#af52de; color:#af52de; } .sts-btn.reserved:hover  { background:#af52de; }
+  .sts-btn.blocked   { border-color:#8e8e93; color:#8e8e93; } .sts-btn.blocked:hover   { background:#8e8e93; }
+  .agent-action-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-sm { display: inline-flex; align-items: center; justify-content: center; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: none; font-family: 'DM Sans', sans-serif; border: 1.5px solid #ddd; background: #fff; color: #555; transition: all 0.15s; flex: 1; }
+  .btn-sm:hover { border-color: #999; color: #111; }
+
+  /* No-permission notice */
+  .agent-no-perm {
+    display: none; align-items: center; gap: 10px;
+    background: #fff8e1; border: 1px solid #ffc107;
+    border-radius: 8px; padding: 10px 12px; margin-top: 4px;
+  }
+  .agent-no-perm i { color: #e6a817; font-size: 1.1rem; flex-shrink: 0; }
+  .agent-no-perm-title { font-size: 0.75rem; font-weight: 700; color: #856404; }
+  .agent-no-perm-sub { font-size: 0.68rem; color: #7a6220; margin-top: 2px; }
+
+  .alert { padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 0; }
+  .alert-success { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+  .alert-danger  { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+
+  @keyframes popIn {
+    from { transform:scale(0.7); opacity:0; }
+    to   { transform:scale(1);   opacity:1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="project-name-bar">
+    <i class="fas fa-map-marker-alt" style="color:#ff3b30;font-size:0.9rem;"></i>
+    {{ project.name }}
+    <span style="font-weight:400;font-size:0.75rem;color:#aaa;">{{ project.location }}</span>
+  </div>
+
+  <span class="spill sp-total active" id="fAll" onclick="filterStatus('all')">
+    <span class="spill-icon"><i class="fas fa-border-all"></i></span>
+    Total: <strong>{{ stats.total }}</strong>
+  </span>
+  <span class="spill sp-avail" id="fAvail" onclick="filterStatus('available')">
+    <span class="spill-icon">✓</span>
+    Available: <strong>{{ stats.available }}</strong>
+  </span>
+  <span class="spill sp-booked" id="fBooked" onclick="filterStatus('booked')">
+    <span class="spill-icon">📋</span>
+    Booked: <strong>{{ stats.booked }}</strong>
+  </span>
+  <span class="spill sp-sold" id="fSold" onclick="filterStatus('sold')">
+    <span class="spill-icon">●</span>
+    Sold: <strong>{{ stats.sold }}</strong>
+  </span>
+  <span class="spill sp-reserved" id="fReserved" onclick="filterStatus('reserved')">
+    <span class="spill-icon">🔒</span>
+    Reserved: <strong>{{ stats.reserved }}</strong>
+  </span>
+
+  <div class="bar-actions">
+    {% if is_agent %}
+    <a href="{% url 'plots:agent_dashboard' %}" class="btn-ghost">
+      <i class="fas fa-tachometer-alt"></i> Dashboard
+    </a>
+    {% endif %}
+    <a href="{% url 'plots:sitemap' %}" class="btn-ghost">
+      <i class="fas fa-arrow-left"></i> Projects
+    </a>
+    <a href="{% url 'plots:compare_plots' %}" class="btn-ghost">
+      <i class="fas fa-exchange-alt"></i> Compare Plots
+    </a>
+    <a href="{% url 'plots:emi_calculator' %}" class="btn-ghost">
+      <i class="fas fa-calculator"></i> EMI Calculator
+    </a>
+  </div>
+</div>
+
+<!-- MAP + SIDE PANEL -->
+<div class="map-page">
+  <div class="map-area" id="mapContainer">
+    <div id="mapSvgWrap">
+      {% if project.map_image %}
+      <img id="mapBg" src="{{ project.map_image.url }}"
+           style="display:block;max-width:none;"
+           draggable="false" onload="initMapFromImage(this)">
+      {% else %}
+      <div class="map-placeholder" style="width:{{ project.map_width }}px;height:{{ project.map_height }}px;">
+        <div style="text-align:center;">
+          <i class="fas fa-map" style="font-size:3rem;margin-bottom:12px;display:block;opacity:0.3;"></i>
+          <div style="font-size:0.85rem;">Upload a site map in Admin → Projects → Map Image</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <svg id="plotsOverlay"
+           width="{{ project.map_width }}" height="{{ project.map_height }}"
+           xmlns="http://www.w3.org/2000/svg">
+        {% for plot in plots %}
+        <g class="plot-group" data-id="{{ plot.id }}">
+          {% if plot.map_shape %}
+          <polygon
+            points="{{ plot.map_shape }}"
+            class="plot-shape"
+            id="ps-{{ plot.id }}"
+            fill="{{ plot.get_status_color }}"
+            data-status="{{ plot.status }}"
+            onmouseenter="showTooltip(event, {{ plot.id }})"
+            onmouseleave="hideTooltip()"
+            onclick="openModal({{ plot.id }})"
+          />
+          {% else %}
+          <rect
+            x="{{ plot.map_x }}" y="{{ plot.map_y }}"
+            width="{{ plot.map_width }}" height="{{ plot.map_height }}"
+            class="plot-shape"
+            id="ps-{{ plot.id }}"
+            fill="{{ plot.get_status_color }}"
+            data-status="{{ plot.status }}"
+            rx="3" ry="3"
+            onmouseenter="showTooltip(event, {{ plot.id }})"
+            onmouseleave="hideTooltip()"
+            onclick="openModal({{ plot.id }})"
+          />
+          {% endif %}
+          <text
+            x="{{ plot.map_x|add:plot.map_width }}"
+            y="{{ plot.map_y|add:plot.map_height }}"
+            class="plot-label-text"
+            id="pt-{{ plot.id }}"
+            font-size="11"
+            text-anchor="middle"
+            dominant-baseline="middle"
+            style="pointer-events:none;"
+          >{{ plot.plot_number }}</text>
+        </g>
+        {% endfor %}
+      </svg>
+    </div>
+
+    <div class="north-arrow">
+      <svg width="48" height="48" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="23" fill="rgba(255,255,255,0.92)" stroke="#e0e0e0" stroke-width="1"/>
+        <text x="24" y="13" text-anchor="middle" fill="#0a6cff" font-size="9" font-weight="800" font-family="DM Sans">N</text>
+        <polygon points="24,16 21,28 24,25 27,28" fill="#0a6cff"/>
+        <polygon points="24,33 21,21 24,24 27,21" fill="#ccc"/>
+      </svg>
+    </div>
+
+    <div class="zoom-ctrl">
+      <button class="zoom-btn" onclick="zoomIn()"><i class="fas fa-plus"></i></button>
+      <button class="zoom-btn" onclick="zoomOut()"><i class="fas fa-minus"></i></button>
+      <button class="zoom-btn" onclick="resetView()" title="Reset"><i class="fas fa-compress-arrows-alt"></i></button>
+      <button class="zoom-btn" onclick="locateAll()" title="Fit all"><i class="fas fa-expand"></i></button>
+    </div>
+
+    <div class="bottom-tabs">
+      <div class="btab active" id="tabAvail" onclick="filterStatus('all')">
+        <i class="fas fa-th-large"></i>
+        <span>Availability</span>
+      </div>
+      {% if is_agent %}
+      <div class="btab" onclick="window.location='{% url 'plots:agent_dashboard' %}'">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Dashboard</span>
+      </div>
+      {% endif %}
+      <div class="btab" onclick="window.location='/plots/project/{{ project.id }}/site-visit/'">
+        <i class="fas fa-map-marker-alt"></i>
+        <span>Location</span>
+      </div>
+      <div class="btab" onclick="window.location='{% url 'plots:compare_plots' %}'">
+        <i class="fas fa-exchange-alt"></i>
+        <span>Compare</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDE PANEL -->
+  <div class="side-panel">
+    <div class="side-hdr">
+      <i class="fas fa-list-ul" style="color:#0a6cff;margin-right:6px;"></i>
+      All Plots <span style="color:#aaa;font-weight:400;">({{ stats.total }})</span>
+    </div>
+    <div class="side-search">
+      <input type="text" placeholder="Search plot number..." oninput="searchSide(this.value)" id="sideSearch">
+    </div>
+    <div class="plot-list" id="sideList">
+      {% for plot in plots %}
+      <div class="pli" data-id="{{ plot.id }}" data-status="{{ plot.status }}"
+           data-search="{{ plot.plot_number }}"
+           onclick="selectFromSide({{ plot.id }})">
+        <div class="pli-color" style="background:{{ plot.get_status_color }};"></div>
+        <div style="flex:1;min-width:0;">
+          <div class="pli-num">Plot {{ plot.plot_number }}</div>
+          <div class="pli-info">
+            {{ plot.area_cent }} cent
+            {% if plot.facing %} · {{ plot.get_facing_display }}{% endif %}
+          </div>
+        </div>
+        <span class="pli-badge" style="background:{{ plot.get_status_color }};">{{ plot.get_status_display }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div id="plotTooltip"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="plotModal" onclick="closeModalOut(event)">
+  <div class="modal-box">
+    <div class="mhero">
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      <div class="mhero-proj">{{ project.name }}</div>
+      <div class="mhero-num" id="mPlotNum">Plot —</div>
+    </div>
+    <div class="mbody">
+      <div class="mstatus-row">
+        <span class="mstatus-badge" id="mStatus">—</span>
+        <span style="font-size:0.8rem;color:#aaa;" id="mCategory"></span>
+      </div>
+      <div class="mprice-box">
+        <div class="mprice-lbl">Total Plot Price</div>
+        <div class="mprice-val">₹ <span id="mTotal">—</span></div>
+        <div class="mprice-sub">₹ <span id="mPriceRate">—</span> per cent</div>
+      </div>
+      <div class="minfo-grid">
+        <div class="minfo-cell"><div class="minfo-lbl">Area</div><div class="minfo-val" id="mArea">—</div></div>
+        <div class="minfo-cell"><div class="minfo-lbl">Facing</div><div class="minfo-val" id="mFacing">—</div></div>
+        <div class="minfo-cell"><div class="minfo-lbl">Dimensions</div><div class="minfo-val" id="mDimensions">—</div></div>
+      </div>
+
+      <div class="enq-section" id="enqSection">
+        <div class="enq-title"><i class="fas fa-phone" style="margin-right:4px;"></i>Send Enquiry</div>
+        <div id="enqFormWrap">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <input class="enq-input" id="enqName" placeholder="Your Name *" style="margin:0;">
+            <input class="enq-input" id="enqPhone" placeholder="Phone *" style="margin:0;">
+          </div>
+          <input class="enq-input" id="enqEmail" placeholder="Email (optional)">
+          <textarea class="enq-input" id="enqMsg" rows="2" placeholder="Message..." style="resize:none;"></textarea>
+          <button class="btn-enq" onclick="sendEnquiry()">
+            <i class="fas fa-paper-plane" style="margin-right:6px;"></i>Submit Enquiry
+          </button>
+          <div id="enqResult" style="margin-top:8px;display:none;"></div>
+        </div>
+      </div>
+
+      {% if is_agent %}
+      <div class="agent-panel">
+        <div class="agent-panel-title">
+          <i class="fas fa-tools" style="margin-right:4px;"></i> Agent — Update Status
+        </div>
+
+        <!-- ✅ Shown only to admin OR the agent who booked this plot -->
+        <div id="agentStatusPanel">
+          <div class="sts-btns">
+            <button class="sts-btn available" onclick="agentSetStatus('available')">✓ Available</button>
+            <button class="sts-btn booked"    onclick="agentSetStatus('booked')">📋 Booked</button>
+            <button class="sts-btn sold"      onclick="agentSetStatus('sold')">● Sold</button>
+            <button class="sts-btn reserved"  onclick="agentSetStatus('reserved')">🔒 Reserved</button>
+            <button class="sts-btn blocked"   onclick="agentSetStatus('blocked')">⛔ Blocked</button>
+          </div>
+          <div class="agent-action-btns">
+            <a id="aEditBtn" href="#" class="btn-sm">
+              <i class="fas fa-edit" style="margin-right:4px;"></i>Edit
+            </a>
+            <a id="aBookBtn" href="#" class="btn-sm" style="background:#ff9500;color:#fff;border-color:#ff9500;">
+              <i class="fas fa-handshake" style="margin-right:4px;"></i>Book
+            </a>
+            <button onclick="showBlockForm()" class="btn-sm" style="background:#fff5e0;color:#ff9500;border-color:#ffd080;">
+              ⏱ Block
+            </button>
+          </div>
+          <div id="blockFormPanel" style="display:none;background:#fffbf0;border:1px solid #ffe5a0;border-radius:10px;padding:14px;margin-top:10px;">
+            <div style="font-size:.75rem;font-weight:700;color:#ff9500;margin-bottom:8px;">⏱ Block Duration</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <div>
+                <label style="font-size:.68rem;color:#888;display:block;margin-bottom:3px;">Hours</label>
+                <input type="number" id="bhHours" value="0" min="0" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:.82rem;">
+              </div>
+              <div>
+                <label style="font-size:.68rem;color:#888;display:block;margin-bottom:3px;">Minutes</label>
+                <input type="number" id="bhMins" value="30" min="0" max="59" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:.82rem;">
+              </div>
+            </div>
+            <input type="text" id="bhCust" placeholder="Customer name (optional)" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:7px 10px;font-size:.82rem;margin-bottom:6px;">
+            <button onclick="submitPlotBlock()" style="width:100%;background:#ff9500;color:#fff;border:none;border-radius:8px;padding:9px;font-size:.82rem;font-weight:700;cursor:pointer;">🔒 Apply Block</button>
+          </div>
+        </div>
+
+        <!-- 🔒 Shown to agents who did NOT book this plot -->
+        <div class="agent-no-perm" id="agentNoPermMsg">
+          <i class="fas fa-lock"></i>
+          <div>
+            <div class="agent-no-perm-title">Access Restricted</div>
+            <div class="agent-no-perm-sub">
+              Only the booking agent or admin can update this plot's status.
+            </div>
+          </div>
+        </div>
+
+      </div>
+      {% endif %}
+
+      <div style="margin-top:12px;">
+        <a href="/plots/project/{{ project.id }}/site-visit/" target="_blank" class="btn-site-visit" style="display:flex;justify-content:center;border-radius:10px;padding:12px;">
+          <i class="fas fa-calendar-check" style="margin-right:6px;"></i> Book a Site Visit
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PLOT_DATA = {{ plot_data_json|safe }};
+const IS_AGENT  = {{ is_agent|yesno:"true,false" }};
+const IS_ADMIN  = {{ is_admin|yesno:"true,false" }};
+// Set of plot IDs this agent booked (or all plot IDs if admin)
+const AGENT_BOOKED_PLOTS = new Set({{ agent_booked_plot_ids|safe }});
+// Plots that have ANY booking by any agent — other agents cannot edit these
+const ALL_BOOKED_PLOTS = new Set({{ all_booked_plot_ids|safe }});
+const CSRF      = '{{ csrf_token }}';
+let currentPlotId = null;
+const PM = {};
+PLOT_DATA.forEach(p => PM[p.id] = p);
+
+PLOT_DATA.forEach(p => {
+  const txt = document.getElementById(`pt-${p.id}`);
+  if (txt) {
+    txt.setAttribute('x', p.x + p.w / 2);
+    txt.setAttribute('y', p.y + p.h / 2);
+    txt.setAttribute('font-size', Math.min(p.w, p.h) < 35 ? 8 : Math.min(p.w, p.h) < 55 ? 10 : 12);
+  }
+});
+
+let scale = 1, panX = 0, panY = 0;
+let dragging = false, startX, startY, startPanX, startPanY;
+const wrap = document.getElementById('mapSvgWrap');
+const container = document.getElementById('mapContainer');
+
+function applyTransform() {
+  wrap.style.transform = `translate(${panX}px,${panY}px) scale(${scale})`;
+  wrap.style.transformOrigin = 'top left';
+}
+function zoomIn()    { scale = Math.min(scale * 1.3, 6); applyTransform(); }
+function zoomOut()   { scale = Math.max(scale / 1.3, 0.25); applyTransform(); }
+function resetView() { scale = 1; panX = 0; panY = 0; applyTransform(); }
+function locateAll() { resetView(); }
+
+container.addEventListener('wheel', e => {
+  e.preventDefault();
+  scale = Math.min(Math.max(scale * (e.deltaY < 0 ? 1.12 : 0.88), 0.25), 6);
+  applyTransform();
+}, { passive: false });
+
+container.addEventListener('mousedown', e => {
+  if (e.target.classList.contains('plot-shape')) return;
+  dragging = true; startX = e.clientX; startY = e.clientY;
+  startPanX = panX; startPanY = panY;
+});
+document.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  panX = startPanX + (e.clientX - startX);
+  panY = startPanY + (e.clientY - startY);
+  applyTransform();
+});
+document.addEventListener('mouseup', () => dragging = false);
+
+let tStart = null;
+container.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) { tStart = e.touches[0]; startPanX = panX; startPanY = panY; }
+}, {passive:true});
+container.addEventListener('touchmove', e => {
+  if (e.touches.length === 1 && tStart) {
+    panX = startPanX + (e.touches[0].clientX - tStart.clientX);
+    panY = startPanY + (e.touches[0].clientY - tStart.clientY);
+    applyTransform();
+  }
+}, {passive:true});
+
+const tooltip = document.getElementById('plotTooltip');
+function showTooltip(e, id) {
+  const p = PM[id];
+  if (!p) return;
+  const area = (p.area/48.4).toFixed(2);
+  const pricePerCent = Math.round(parseFloat(p.price)*48.4).toLocaleString('en-IN');
+  const total = Math.round(parseFloat(p.total_price)).toLocaleString('en-IN');
+  tooltip.innerHTML = `
+    <div class="tt-top">
+      <span class="tt-status-dot" style="background:${p.color};"></span>
+      Plot ${p.number}
+      <span style="font-size:0.72rem;color:#aaa;margin-left:auto;">${p.status.toUpperCase()}</span>
+    </div>
+    <div class="tt-row"><span>Area</span><strong>${area} cent</strong></div>
+    <div class="tt-row"><span>Facing</span><strong>${p.facing || '—'}</strong></div>
+    ${p.dimensions ? `<div class="tt-row"><span>Dimensions</span><strong>${p.dimensions}</strong></div>` : ''}
+    <div class="tt-price">
+      <div style="color:#999;margin-bottom:3px;">Total Price</div>
+      <div class="pv">₹ ${total}</div>
+      <div style="font-size:0.68rem;color:#bbb;margin-top:2px;">₹ ${pricePerCent} / cent</div>
+    </div>
+    <div class="tt-hint">Click for details & enquiry</div>`;
+  tooltip.style.display = 'block';
+  moveTooltip(e);
+}
+function hideTooltip() { tooltip.style.display = 'none'; }
+document.addEventListener('mousemove', e => { if (tooltip.style.display === 'block') moveTooltip(e); });
+function moveTooltip(e) {
+  let x = e.clientX + 16, y = e.clientY - 20;
+  if (x + 250 > window.innerWidth) x = e.clientX - 265;
+  if (y + 320 > window.innerHeight) y = e.clientY - 300;
+  tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px';
+}
+
+let activeFilter = 'all';
+function filterStatus(status) {
+  activeFilter = status;
+  ['all','available','booked','sold','reserved'].forEach(s => {
+    const id = s === 'all' ? 'fAll' : `f${s.charAt(0).toUpperCase()+s.slice(1)}`;
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('active', s === status);
+  });
+  document.querySelectorAll('.plot-shape').forEach(el => {
+    el.classList.toggle('dimmed', status !== 'all' && el.dataset.status !== status);
+  });
+  document.querySelectorAll('.pli').forEach(el => {
+    el.style.display = (status === 'all' || el.dataset.status === status) ? '' : 'none';
+  });
+  document.getElementById('tabAvail').classList.toggle('active', status === 'all');
+}
+
+function searchSide(q) {
+  const t = q.toLowerCase();
+  document.querySelectorAll('.pli').forEach(el => {
+    el.style.display = (!t || el.dataset.search.toLowerCase().includes(t)) ? '' : 'none';
+  });
+}
+
+function selectFromSide(id) {
+  document.querySelectorAll('.pli').forEach(el => el.classList.remove('active'));
+  const el = document.querySelector(`.pli[data-id="${id}"]`);
+  if (el) { el.classList.add('active'); el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  document.querySelectorAll('.plot-shape').forEach(e => e.classList.remove('highlighted'));
+  const shape = document.getElementById(`ps-${id}`);
+  if (shape) shape.classList.add('highlighted');
+  openModal(id);
+}
+
+function openModal(id) {
+  hideTooltip();
+  currentPlotId = id;
+  fetch(`/plots/plot/${id}/ajax/`)
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('mPlotNum').textContent = 'Plot ' + d.number;
+      document.getElementById('mArea').textContent = (d.area/48.4).toFixed(2) + ' cent / ' + Math.round(d.area * 9).toLocaleString('en-IN') + ' sq.ft';
+      document.getElementById('mFacing').textContent = d.facing || '—';
+      document.getElementById('mDimensions').textContent = d.dimensions || '—';
+      document.getElementById('mTotal').textContent = Math.round(parseFloat(d.total_price)).toLocaleString('en-IN');
+      document.getElementById('mPriceRate').textContent = Math.round(parseFloat(d.price_per_sqyard)*48.4).toLocaleString('en-IN');
+      document.getElementById('mCategory').textContent = d.category || '';
+      const s = document.getElementById('mStatus');
+      s.textContent = d.status_display; s.style.background = d.status_color;
+
+      if (IS_AGENT) {
+        // Update Edit / Book button hrefs
+        const editBtn = document.getElementById('aEditBtn');
+        const bookBtn = document.getElementById('aBookBtn');
+        if (editBtn) editBtn.href = `/plots/agent/plot/${id}/edit/`;
+        if (bookBtn) bookBtn.href = `/plots/agent/plot/${id}/book/`;
+
+        // ── PERMISSION CHECK ──────────────────────────────────────────
+        // Admin → always allowed
+        // Agent who booked this plot → allowed
+        // Plot with no booking at all (available) → any agent allowed
+        // Plot booked by a DIFFERENT agent → blocked
+        const canEdit = IS_ADMIN
+                     || AGENT_BOOKED_PLOTS.has(id)
+                     || !ALL_BOOKED_PLOTS.has(id);
+        const statusPanel = document.getElementById('agentStatusPanel');
+        const noPermMsg   = document.getElementById('agentNoPermMsg');
+        if (statusPanel) statusPanel.style.display = canEdit ? '' : 'none';
+        if (noPermMsg)   noPermMsg.style.display   = canEdit ? 'none' : 'flex';
+        // ─────────────────────────────────────────────────────────────
+      }
+
+      const enq = document.getElementById('enqSection');
+      if (enq) {
+        enq.style.opacity = d.status === 'available' ? '1' : '0.4';
+        enq.style.pointerEvents = d.status === 'available' ? '' : 'none';
+      }
+      document.getElementById('plotModal').classList.add('show');
+      document.getElementById('enqResult').style.display = 'none';
+      document.getElementById('enqFormWrap').style.display = 'block';
+    });
+}
+
+function closeModal() {
+  document.getElementById('plotModal').classList.remove('show');
+  document.querySelectorAll('.plot-shape').forEach(e => e.classList.remove('highlighted'));
+  currentPlotId = null;
+  // Reset block form
+  const bf = document.getElementById('blockFormPanel');
+  if (bf) bf.style.display = 'none';
+}
+function closeModalOut(e) { if (e.target.id === 'plotModal') closeModal(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function sendEnquiry() {
+  const name  = document.getElementById('enqName').value.trim();
+  const phone = document.getElementById('enqPhone').value.trim();
+  if (!name || !phone) {
+    showPopup('❌ Please enter your Name and Phone!', 'error');
+    return;
+  }
+
+  const btn = document.querySelector('.btn-enq');
+  btn.innerHTML = '⏳ Sending...';
+  btn.disabled  = true;
+
+  const fd = new FormData();
+  fd.append('name',    name);
+  fd.append('phone',   phone);
+  fd.append('email',   document.getElementById('enqEmail').value);
+  fd.append('message', document.getElementById('enqMsg').value);
+  fd.append('csrfmiddlewaretoken', CSRF);
+
+  fetch(`/plots/plot/${currentPlotId}/enquiry/`, { method:'POST', body:fd })
+    .then(r => r.json())
+    .then(d => {
+      if (d.success) {
+        ['enqName','enqPhone','enqEmail','enqMsg'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        document.getElementById('enqFormWrap').style.display = 'none';
+        document.getElementById('enqResult').style.display = 'none';
+        showPopup('🎉 Enquiry Received!\nOur team will contact you shortly.', 'success');
+      } else {
+        showPopup('❌ Failed to send. Please try again.', 'error');
+      }
+    })
+    .catch(() => showPopup('❌ Network error. Please try again.', 'error'))
+    .finally(() => {
+      btn.innerHTML = '<i class="fas fa-paper-plane" style="margin-right:6px;"></i>Submit Enquiry';
+      btn.disabled  = false;
+    });
+}
+
+function showPopup(msg, type) {
+  const old = document.getElementById('enqPopup');
+  if (old) old.remove();
+  const ok = type === 'success';
+  const div = document.createElement('div');
+  div.id = 'enqPopup';
+  div.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;';
+  div.innerHTML = `
+    <div style="background:#fff;border-radius:20px;padding:36px 28px;text-align:center;
+                max-width:300px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);
+                font-family:'Poppins',sans-serif;animation:popIn .3s ease;">
+      <div style="font-size:3rem;margin-bottom:10px;">${ok?'🎉':'❌'}</div>
+      <div style="font-size:15px;font-weight:700;color:${ok?'#16a34a':'#dc2626'};
+                  margin-bottom:6px;white-space:pre-line;">${msg}</div>
+      ${ok?'<div style="font-size:12px;color:#888;margin-bottom:18px;">We will call you soon!</div>':'<div style="margin-bottom:18px;"></div>'}
+      <button onclick="document.getElementById(\'enqPopup\').remove()"
+        style="background:${ok?'#16a34a':'#dc2626'};color:#fff;border:none;
+               padding:12px;border-radius:10px;font-size:14px;font-weight:700;
+               cursor:pointer;font-family:\'Poppins\',sans-serif;width:100%;">
+        ${ok?'✅ Great!':'OK'}
+      </button>
+    </div>`;
+  div.addEventListener('click', e => { if (e.target===div) div.remove(); });
+  document.body.appendChild(div);
+  if (ok) setTimeout(() => div?.remove(), 5000);
+}
+
+function agentSetStatus(status) {
+  if (!currentPlotId) return;
+
+  // ── FRONTEND GUARD ──────────────────────────────────────────────
+  // Block only if plot is booked by a DIFFERENT agent.
+  if (!IS_ADMIN && !AGENT_BOOKED_PLOTS.has(currentPlotId) && ALL_BOOKED_PLOTS.has(currentPlotId)) {
+    alert('⛔ Permission denied: Only the booking agent or admin can change this plot\'s status.');
+    return;
+  }
+  // ───────────────────────────────────────────────────────────────
+
+  const fd = new FormData();
+  fd.append('status', status); fd.append('csrfmiddlewaretoken', CSRF);
+  fetch(`/plots/agent/plot/${currentPlotId}/status/`, { method:'POST', body:fd })
+    .then(r => r.json())
+    .then(d => {
+      if (!d.success) { alert('Error: ' + d.message); return; }
+      const shape = document.getElementById(`ps-${currentPlotId}`);
+      if (shape) { shape.setAttribute('fill', d.color); shape.dataset.status = d.status; }
+      const s = document.getElementById('mStatus');
+      s.textContent = d.status_display; s.style.background = d.color;
+      const li = document.querySelector(`.pli[data-id="${currentPlotId}"]`);
+      if (li) {
+        li.dataset.status = d.status;
+        li.querySelector('.pli-badge').textContent = d.status_display;
+        li.querySelector('.pli-badge').style.background = d.color;
+        li.querySelector('.pli-color').style.background = d.color;
+      }
+      if (PM[currentPlotId]) { PM[currentPlotId].status = d.status; PM[currentPlotId].color = d.color; }
+      alert(`✅ Plot updated to: ${d.status_display}`);
+    });
+}
+
+function showBlockForm() {
+  const p = document.getElementById('blockFormPanel');
+  if (p) p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+function submitPlotBlock() {
+  if (!currentPlotId) return;
+  const hours = parseInt(document.getElementById('bhHours').value) || 0;
+  const minutes = parseInt(document.getElementById('bhMins').value) || 30;
+  const custName = document.getElementById('bhCust').value;
+  if (hours === 0 && minutes === 0) { alert('Please set a block duration!'); return; }
+  fetch(`/plots/agent/plot/${currentPlotId}/block/`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    body: JSON.stringify({hours, minutes, customer_name: custName}),
+  }).then(r => r.json()).then(d => {
+    if (d.success) {
+      alert(`✅ Plot blocked for ${hours}h ${minutes}m!\nExpires: ${new Date(d.expires_at).toLocaleTimeString()}`);
+      document.getElementById('blockFormPanel').style.display = 'none';
+      const shape = document.getElementById(`ps-${currentPlotId}`);
+      if (shape) shape.style.fill = '#ff950099';
+      closeModal();
+    } else {
+      alert('Error: ' + (d.error || 'Could not block plot'));
+    }
+  });
+}
+
+function initMapFromImage(img) {
+  const svg = document.getElementById('plotsOverlay');
+  svg.setAttribute('width', img.naturalWidth);
+  svg.setAttribute('height', img.naturalHeight);
+  svg.style.width = img.naturalWidth + 'px';
+  svg.style.height = img.naturalHeight + 'px';
+  img.style.width = img.naturalWidth + 'px';
+  img.style.height = img.naturalHeight + 'px';
+}
+</script>
+</body>
+</html>

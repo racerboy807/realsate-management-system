@@ -1,0 +1,747 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment Tracking | Muabra City Developers</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--primary:#2575fc;--red:#ec1c24;--dark:#273272;--green:#16a34a;--orange:#f59e0b;--purple:#7c3aed;--text:#333;--muted:#656565;--border:#e5e7eb;--bg:#f4f7ff;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:"Poppins",sans-serif;background:var(--bg);color:var(--text);}
+
+    /* TOPBAR */
+    .topbar{background:var(--red);padding:7px 20px;display:flex;align-items:center;justify-content:space-between;}
+    .topbar a{color:#fff;text-decoration:none;font-size:12px;margin-right:16px;}
+
+    /* NAVBAR */
+    .navbar{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,0.06);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:68px;position:sticky;top:0;z-index:100;}
+    .navbar img{height:48px;}
+    .nav-btns a{text-decoration:none;padding:7px 16px;border-radius:4px;font-size:13px;font-weight:600;margin-left:8px;}
+    .btn-dash{background:var(--dark);color:#fff;}
+    .btn-out{border:2px solid var(--dark);color:var(--dark);}
+
+    /* ALERTS */
+    .alerts-fixed{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+    .al{padding:12px 18px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.12);}
+    .al-success{background:#dcfce7;color:#16a34a;border:1px solid #bbf7d0;}
+    .al-error{background:#fee2e2;color:#dc2626;border:1px solid #fecaca;}
+
+    /* HERO */
+    .page-hero{background:linear-gradient(135deg,var(--dark),var(--primary));padding:36px 24px;color:#fff;}
+    .page-hero h1{font-size:1.8rem;font-weight:700;}
+    .page-hero p{opacity:.8;font-size:13px;margin-top:6px;}
+
+    .container{max-width:1300px;margin:0 auto;padding:28px 20px;}
+
+    /* KPI GRID */
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:28px;}
+    .kpi-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border-top:4px solid var(--primary);text-align:center;}
+    .kpi-card.green{border-top-color:var(--green);}
+    .kpi-card.orange{border-top-color:var(--orange);}
+    .kpi-card.red{border-top-color:var(--red);}
+    .kpi-card.purple{border-top-color:var(--purple);}
+    .kpi-icon{font-size:1.8rem;margin-bottom:8px;}
+    .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+    .kpi-value{font-size:1.6rem;font-weight:700;color:var(--dark);}
+    .kpi-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+    /* PAYMENT METHOD CARDS */
+    .method-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px;}
+    .method-card{background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 12px rgba(0,0,0,0.06);text-align:center;cursor:pointer;border:2px solid transparent;transition:all .2s;}
+    .method-card:hover,.method-card.active{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,117,252,0.15);}
+    .method-icon{font-size:2rem;margin-bottom:8px;display:block;}
+    .method-name{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+    .method-amount{font-size:1.1rem;font-weight:700;color:var(--primary);}
+    .method-count{font-size:11px;color:var(--muted);}
+
+    /* LAYOUT */
+    .main-layout{display:grid;grid-template-columns:1fr 380px;gap:24px;}
+
+    /* TABLE CARD */
+    .card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.06);overflow:hidden;}
+    .card-header{padding:18px 24px;border-bottom:1px solid #f0f4ff;display:flex;align-items:center;justify-content:space-between;}
+    .card-header h3{font-size:1rem;font-weight:700;color:var(--dark);}
+    .card-body{padding:20px;}
+
+    /* FILTERS */
+    .filters-bar{padding:14px 20px;border-bottom:1px solid #f0f4ff;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+    .filter-sel,.search-in{padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:"Poppins",sans-serif;outline:none;background:#fff;}
+    .filter-sel:focus,.search-in:focus{border-color:var(--primary);}
+    .search-in{flex:1;min-width:150px;}
+    .btn-filter{background:var(--primary);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+
+    /* TABLE */
+    .table-wrap{overflow:auto;}
+    table{width:100%;border-collapse:collapse;min-width:700px;}
+    th{text-align:left;font-size:11px;color:var(--muted);padding:10px 16px;border-bottom:2px solid #f0f4ff;text-transform:uppercase;background:#fafbff;white-space:nowrap;}
+    td{padding:12px 16px;font-size:13px;border-bottom:1px solid #f5f7ff;vertical-align:middle;}
+    tr:hover td{background:#f9fbff;}
+
+    /* BADGES */
+    .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;}
+    .badge-paid,.badge-completed{background:#dcfce7;color:#16a34a;}
+    .badge-pending{background:#fef3c7;color:#d97706;}
+    .badge-partial{background:#ede9fe;color:#7c3aed;}
+    .badge-overdue{background:#fee2e2;color:#dc2626;}
+    .badge-failed{background:#f1f5f9;color:#64748b;}
+
+    /* METHOD BADGE */
+    .mbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;}
+    .mbadge-cash{background:#fef3c7;color:#d97706;}
+    .mbadge-upi{background:#ede9fe;color:#7c3aed;}
+    .mbadge-bank{background:#dbeafe;color:#1d4ed8;}
+    .mbadge-cheque{background:#f0fdf4;color:#15803d;}
+    .mbadge-dd{background:#fff7ed;color:#c2410c;}
+    .mbadge-online{background:#f0f4ff;color:var(--primary);}
+
+    /* ACTION BUTTONS */
+    .btn-sm{padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;border:none;cursor:pointer;}
+    .btn-record{background:var(--primary);color:#fff;}
+    .btn-receipt{background:#f0f4ff;color:var(--primary);}
+    .btn-remind{background:#fef3c7;color:#d97706;}
+
+    /* SIDEBAR CARDS */
+    .side-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.06);margin-bottom:20px;overflow:hidden;}
+    .side-card-head{padding:16px 20px;border-bottom:1px solid #f0f4ff;font-size:14px;font-weight:700;color:var(--dark);}
+    .side-card-body{padding:16px 20px;}
+
+    /* RECORD PAYMENT FORM */
+    .pay-form .fg{margin-bottom:14px;}
+    .pay-form .fg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+    .pay-form .fg input,.pay-form .fg select,.pay-form .fg textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:"Poppins",sans-serif;outline:none;}
+    .pay-form .fg input:focus,.pay-form .fg select:focus{border-color:var(--primary);}
+    .btn-pay-submit{width:100%;background:linear-gradient(135deg,var(--primary),var(--purple));color:#fff;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;}
+
+    /* PAYMENT METHOD SELECTOR */
+    .pm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+    .pm-btn{padding:8px 6px;border:2px solid var(--border);border-radius:8px;background:#fff;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;text-align:center;transition:all .2s;}
+    .pm-btn:hover,.pm-btn.active{border-color:var(--primary);background:#f0f4ff;color:var(--primary);}
+    .pm-btn i{display:block;font-size:1.1rem;margin-bottom:4px;}
+
+    /* RECENT ACTIVITY */
+    .activity-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f5f7ff;}
+    .activity-item:last-child{border-bottom:none;}
+    .activity-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+    .dot-green{background:#dcfce7;color:var(--green);}
+    .dot-orange{background:#fef3c7;color:var(--orange);}
+    .dot-red{background:#fee2e2;color:var(--red);}
+    .activity-text{font-size:12px;color:var(--text);line-height:1.5;}
+    .activity-time{font-size:11px;color:var(--muted);margin-top:2px;}
+
+    /* CHART */
+    .chart-wrap{padding:16px;}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:14px;padding:28px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+    .modal-head h3{font-size:1.1rem;font-weight:700;color:var(--dark);}
+    .modal-close{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);}
+
+    /* RECEIPT MODAL */
+    .receipt{background:#fff;border:1px solid var(--border);border-radius:12px;padding:24px;font-size:13px;}
+    .receipt-head{text-align:center;border-bottom:2px dashed var(--border);padding-bottom:16px;margin-bottom:16px;}
+    .receipt-head h2{color:var(--dark);font-size:1.2rem;}
+    .receipt-row{display:flex;justify-content:space-between;margin-bottom:8px;}
+    .receipt-row strong{color:var(--dark);}
+    .receipt-total{border-top:2px solid var(--dark);padding-top:12px;margin-top:12px;font-size:1rem;font-weight:700;}
+
+    /* OVERDUE ALERT */
+    .overdue-alert{background:#fee2e2;border:1px solid #fecaca;border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;}
+    .overdue-alert i{color:var(--red);font-size:1.2rem;}
+    .overdue-alert p{font-size:13px;color:#dc2626;font-weight:600;}
+
+    @media(max-width:1100px){.main-layout{grid-template-columns:1fr;}.kpi-grid{grid-template-columns:repeat(3,1fr);}.method-grid{grid-template-columns:repeat(3,1fr);}}
+    @media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.method-grid{grid-template-columns:repeat(2,1fr);}}
+  </style>
+</head>
+<body>
+
+{% if messages %}
+<div class="alerts-fixed">
+  {% for message in messages %}
+  <div class="al al-{{ message.tags|default:'success' }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <a href="tel:+919789715193"><i class="fas fa-phone"></i> +91 9789715193</a>
+    <a href="mailto:info@muabracitydevelopers.com"><i class="fas fa-envelope"></i> info@muabracitydevelopers.com</a>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="{% url 'plots:agent_dashboard' %}">
+    <img src="{% static 'images/muabra_logo.jpeg' %}" alt="Muabra"/>
+  </a>
+  <div class="nav-btns">
+    <a href="{% url 'plots:agent_dashboard' %}" class="btn-dash"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{% url 'accounts:logout' %}" class="btn-out">Logout</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <h1>💳 Payment Tracking</h1>
+  <p>Real-time payment monitoring — All methods, All bookings</p>
+</div>
+
+<div class="container">
+
+  <!-- OVERDUE ALERT -->
+  {% if overdue_count > 0 %}
+  <div class="overdue-alert">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>⚠️ {{ overdue_count }} payment(s) are overdue! Send reminders immediately.</p>
+    <button onclick="sendAllReminders()" style="margin-left:auto;background:var(--red);color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">
+      <i class="fas fa-bell"></i> Send Reminders
+    </button>
+  </div>
+  {% endif %}
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Total Collected</div>
+      <div class="kpi-value">₹{{ total_collected|floatformat:0 }}</div>
+      <div class="kpi-sub">All time</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-label">Pending Amount</div>
+      <div class="kpi-value">₹{{ total_pending|floatformat:0 }}</div>
+      <div class="kpi-sub">{{ pending_count }} payments</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-icon">🚨</div>
+      <div class="kpi-label">Overdue</div>
+      <div class="kpi-value">₹{{ total_overdue|floatformat:0 }}</div>
+      <div class="kpi-sub">{{ overdue_count }} payments</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-icon">📅</div>
+      <div class="kpi-label">This Month</div>
+      <div class="kpi-value">₹{{ this_month|floatformat:0 }}</div>
+      <div class="kpi-sub">{{ this_month_count }} payments</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-label">Collection Rate</div>
+      <div class="kpi-value">{{ collection_rate }}%</div>
+      <div class="kpi-sub">Overall</div>
+    </div>
+  </div>
+
+  <!-- PAYMENT METHOD BREAKDOWN -->
+  <div class="method-grid">
+    <div class="method-card {% if method_filter == 'cash' %}active{% endif %}" onclick="filterByMethod('cash')">
+      <span class="method-icon">💵</span>
+      <div class="method-name">Cash</div>
+      <div class="method-amount">₹{{ method_totals.cash|default:0|floatformat:0 }}</div>
+      <div class="method-count">{{ method_counts.cash|default:0 }} payments</div>
+    </div>
+    <div class="method-card {% if method_filter == 'upi' %}active{% endif %}" onclick="filterByMethod('upi')">
+      <span class="method-icon">📱</span>
+      <div class="method-name">UPI / GPay</div>
+      <div class="method-amount">₹{{ method_totals.upi|default:0|floatformat:0 }}</div>
+      <div class="method-count">{{ method_counts.upi|default:0 }} payments</div>
+    </div>
+    <div class="method-card {% if method_filter == 'bank_transfer' %}active{% endif %}" onclick="filterByMethod('bank_transfer')">
+      <span class="method-icon">🏦</span>
+      <div class="method-name">Bank Transfer</div>
+      <div class="method-amount">₹{{ method_totals.bank_transfer|default:0|floatformat:0 }}</div>
+      <div class="method-count">{{ method_counts.bank_transfer|default:0 }} payments</div>
+    </div>
+    <div class="method-card {% if method_filter == 'cheque' %}active{% endif %}" onclick="filterByMethod('cheque')">
+      <span class="method-icon">📝</span>
+      <div class="method-name">Cheque</div>
+      <div class="method-amount">₹{{ method_totals.cheque|default:0|floatformat:0 }}</div>
+      <div class="method-count">{{ method_counts.cheque|default:0 }} payments</div>
+    </div>
+    <div class="method-card {% if method_filter == 'dd' %}active{% endif %}" onclick="filterByMethod('dd')">
+      <span class="method-icon">🏧</span>
+      <div class="method-name">DD / NEFT</div>
+      <div class="method-amount">₹{{ method_totals.dd|default:0|floatformat:0 }}</div>
+      <div class="method-count">{{ method_counts.dd|default:0 }} payments</div>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main-layout">
+
+    <!-- LEFT: PAYMENTS TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 Payment Schedule — All Bookings</h3>
+        <button onclick="openRecordModal(null)" class="btn-sm btn-record" style="padding:8px 16px;font-size:13px;">
+          <i class="fas fa-plus"></i> Record Payment
+        </button>
+      </div>
+
+      <!-- FILTERS -->
+      <form method="GET" class="filters-bar">
+        <input type="text" name="q" class="search-in" placeholder="🔍 Search customer, booking..." value="{{ search }}">
+        <select name="status" class="filter-sel">
+          <option value="">All Status</option>
+          <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>✅ Paid</option>
+          <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>⏳ Pending</option>
+          <option value="partial" {% if status_filter == 'partial' %}selected{% endif %}>🔵 Partial</option>
+          <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>🚨 Overdue</option>
+        </select>
+        <select name="method" class="filter-sel" id="methodFilter">
+          <option value="">All Methods</option>
+          <option value="cash" {% if method_filter == 'cash' %}selected{% endif %}>💵 Cash</option>
+          <option value="upi" {% if method_filter == 'upi' %}selected{% endif %}>📱 UPI</option>
+          <option value="bank_transfer" {% if method_filter == 'bank_transfer' %}selected{% endif %}>🏦 Bank Transfer</option>
+          <option value="cheque" {% if method_filter == 'cheque' %}selected{% endif %}>📝 Cheque</option>
+          <option value="dd" {% if method_filter == 'dd' %}selected{% endif %}>🏧 DD/NEFT</option>
+        </select>
+        <button type="submit" class="btn-filter"><i class="fas fa-filter"></i></button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Booking</th>
+              <th>Due Date</th>
+              <th>Amount</th>
+              <th>Paid</th>
+              <th>Balance</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td>
+                <strong>{{ p.booking.customer.get_full_name|default:p.booking.customer.username }}</strong>
+                <div style="font-size:11px;color:var(--muted);">{{ p.booking.plot.project.name }}</div>
+              </td>
+              <td>
+                <span style="font-size:12px;color:var(--primary);font-weight:600;">#{{ p.booking.booking_number }}</span>
+                <div style="font-size:11px;color:var(--muted);">Plot {{ p.booking.plot.plot_number }}</div>
+              </td>
+              <td>
+                <strong {% if p.due_date < today and p.status != 'paid' %}style="color:var(--red);"{% endif %}>
+                  {{ p.due_date|date:"d M Y" }}
+                </strong>
+                {% if p.due_date < today and p.status != 'paid' %}
+                <div style="font-size:10px;color:var(--red);font-weight:700;">OVERDUE</div>
+                {% endif %}
+              </td>
+              <td><strong>₹{{ p.amount|floatformat:0 }}</strong></td>
+              <td style="color:var(--green);font-weight:600;">₹{{ p.paid_amount|floatformat:0 }}</td>
+              <td style="{% if p.balance > 0 %}color:var(--red);{% else %}color:var(--green);{% endif %}font-weight:600;">
+                ₹{{ p.balance|floatformat:0 }}
+              </td>
+              <td>
+                {% if p.payment_mode %}
+                <span class="mbadge mbadge-{{ p.payment_mode }}">
+                  {% if p.payment_mode == 'cash' %}💵{% elif p.payment_mode == 'upi' %}📱{% elif p.payment_mode == 'bank_transfer' %}🏦{% elif p.payment_mode == 'cheque' %}📝{% else %}🏧{% endif %}
+                  {{ p.get_payment_mode_display }}
+                </span>
+                {% else %}
+                <span style="color:var(--muted);font-size:12px;">—</span>
+                {% endif %}
+              </td>
+              <td><span class="badge badge-{{ p.status }}">{{ p.get_status_display }}</span></td>
+              <td>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  {% if p.status != 'paid' %}
+                  <button class="btn-sm btn-record" onclick="openRecordModal({{ p.id }}, {{ p.balance }}, '{{ p.booking.customer.get_full_name|default:p.booking.customer.username }}')">
+                    <i class="fas fa-rupee-sign"></i> Pay
+                  </button>
+                  {% endif %}
+                  <button class="btn-sm btn-receipt" onclick="showReceipt({{ p.id }})">
+                    <i class="fas fa-receipt"></i>
+                  </button>
+                  {% if p.status == 'overdue' %}
+                  <button class="btn-sm btn-remind" onclick="sendReminder({{ p.id }})">
+                    <i class="fas fa-bell"></i>
+                  </button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="9" style="text-align:center;padding:60px;color:var(--muted);">
+                <i class="fas fa-receipt" style="font-size:3rem;display:block;margin-bottom:16px;opacity:.25;"></i>
+                <strong>No payments found</strong><br>
+                <span style="font-size:13px;">Create bookings with EMI schedules to track payments</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div>
+
+      <!-- RECORD PAYMENT QUICK FORM -->
+      <div class="side-card">
+        <div class="side-card-head">⚡ Quick Record Payment</div>
+        <div class="side-card-body">
+          <form class="pay-form" id="quickPayForm">
+            {% csrf_token %}
+            <div class="fg">
+              <label>Select Booking</label>
+              <select id="qp_booking" name="booking_id">
+                <option value="">— Select Booking —</option>
+                {% for b in bookings %}
+                <option value="{{ b.id }}">{{ b.booking_number }} — {{ b.customer.get_full_name|default:b.customer.username }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="fg">
+              <label>Amount (₹) *</label>
+              <input type="number" id="qp_amount" name="amount" placeholder="Enter amount" min="1" required>
+            </div>
+
+            <!-- PAYMENT METHOD SELECTOR -->
+            <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px;">Payment Method *</label>
+            <div class="pm-grid">
+              <div class="pm-btn active" onclick="selectMethod(this,'cash')">
+                <i class="fas fa-money-bill-wave"></i>Cash
+              </div>
+              <div class="pm-btn" onclick="selectMethod(this,'upi')">
+                <i class="fas fa-mobile-alt"></i>UPI/GPay
+              </div>
+              <div class="pm-btn" onclick="selectMethod(this,'bank_transfer')">
+                <i class="fas fa-university"></i>Bank
+              </div>
+              <div class="pm-btn" onclick="selectMethod(this,'cheque')">
+                <i class="fas fa-file-alt"></i>Cheque
+              </div>
+              <div class="pm-btn" onclick="selectMethod(this,'dd')">
+                <i class="fas fa-credit-card"></i>DD/NEFT
+              </div>
+              <div class="pm-btn" onclick="selectMethod(this,'online')">
+                <i class="fas fa-globe"></i>Online
+              </div>
+            </div>
+            <input type="hidden" id="qp_method" name="payment_mode" value="cash">
+
+            <div class="fg" id="txnField" style="display:none;">
+              <label>Transaction ID / Ref No.</label>
+              <input type="text" id="qp_txn" name="transaction_id" placeholder="UPI/NEFT reference">
+            </div>
+            <div class="fg" id="chequeField" style="display:none;">
+              <label>Cheque Number</label>
+              <input type="text" id="qp_cheque" name="cheque_number" placeholder="Cheque No.">
+            </div>
+            <div class="fg">
+              <label>Payment Date</label>
+              <input type="date" id="qp_date" name="payment_date">
+            </div>
+            <div class="fg">
+              <label>Notes (Optional)</label>
+              <textarea name="notes" rows="2" placeholder="Any notes..." style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Poppins',sans-serif;outline:none;"></textarea>
+            </div>
+            <button type="button" onclick="submitQuickPay()" class="btn-pay-submit">
+              <i class="fas fa-check-circle"></i> Record Payment
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- MONTHLY CHART -->
+      <div class="side-card">
+        <div class="side-card-head">📈 Monthly Collection</div>
+        <div class="chart-wrap">
+          <canvas id="monthlyChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="side-card">
+        <div class="side-card-head">🕐 Recent Payments</div>
+        <div class="side-card-body" style="padding-top:8px;">
+          {% for p in recent_payments %}
+          <div class="activity-item">
+            <div class="activity-dot {% if p.paid_amount > 0 %}dot-green{% elif p.status == 'overdue' %}dot-red{% else %}dot-orange{% endif %}">
+              {% if p.paid_amount > 0 %}✅{% elif p.status == 'overdue' %}⚠️{% else %}⏳{% endif %}
+            </div>
+            <div>
+              <div class="activity-text">
+                <strong>{{ p.booking.customer.get_full_name|default:p.booking.customer.username }}</strong>
+                — ₹{{ p.paid_amount|floatformat:0 }}
+                {% if p.payment_mode %}via {{ p.get_payment_mode_display }}{% endif %}
+              </div>
+              <div class="activity-time">{{ p.updated_at|date:"d M Y h:i A" }}</div>
+            </div>
+          </div>
+          {% empty %}
+          <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">No recent activity</div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- RECORD PAYMENT MODAL -->
+<div class="modal-overlay" id="recordModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>💳 Record Payment</h3>
+      <button class="modal-close" onclick="closeModal('recordModal')">×</button>
+    </div>
+    <form id="recordForm" class="pay-form">
+      {% csrf_token %}
+      <input type="hidden" id="rm_schedule_id" name="schedule_id">
+      <div class="fg">
+        <label>Customer</label>
+        <input type="text" id="rm_customer" readonly style="background:#f9f9f9;">
+      </div>
+      <div class="fg">
+        <label>Amount (₹) *</label>
+        <input type="number" id="rm_amount" name="amount" placeholder="Enter amount" min="1" required>
+      </div>
+      <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px;">Payment Method *</label>
+      <div class="pm-grid">
+        <div class="pm-btn active" onclick="selectMethod2(this,'cash')"><i class="fas fa-money-bill-wave"></i>Cash</div>
+        <div class="pm-btn" onclick="selectMethod2(this,'upi')"><i class="fas fa-mobile-alt"></i>UPI/GPay</div>
+        <div class="pm-btn" onclick="selectMethod2(this,'bank_transfer')"><i class="fas fa-university"></i>Bank</div>
+        <div class="pm-btn" onclick="selectMethod2(this,'cheque')"><i class="fas fa-file-alt"></i>Cheque</div>
+        <div class="pm-btn" onclick="selectMethod2(this,'dd')"><i class="fas fa-credit-card"></i>DD/NEFT</div>
+        <div class="pm-btn" onclick="selectMethod2(this,'online')"><i class="fas fa-globe"></i>Online</div>
+      </div>
+      <input type="hidden" id="rm_method" name="payment_mode" value="cash">
+      <div class="fg" id="rm_txnField" style="display:none;">
+        <label>Transaction ID</label>
+        <input type="text" id="rm_txn" name="transaction_id" placeholder="UPI/NEFT/Online ref no.">
+      </div>
+      <div class="fg" id="rm_chequeField" style="display:none;">
+        <label>Cheque Number</label>
+        <input type="text" id="rm_cheque" name="cheque_number" placeholder="Cheque No.">
+      </div>
+      <div class="fg">
+        <label>Payment Date</label>
+        <input type="date" id="rm_date" name="payment_date">
+      </div>
+      <div class="fg">
+        <label>Notes</label>
+        <textarea name="notes" rows="2" style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Poppins',sans-serif;outline:none;"></textarea>
+      </div>
+      <button type="button" onclick="submitRecordPayment()" class="btn-pay-submit">
+        <i class="fas fa-check-circle"></i> Confirm Payment
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🧾 Payment Receipt</h3>
+      <button class="modal-close" onclick="closeModal('receiptModal')">×</button>
+    </div>
+    <div class="receipt" id="receiptContent">
+      <div class="receipt-head">
+        <h2>🏠 MUABRA CITY DEVELOPERS</h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;">Tirunelveli, Tamil Nadu | +91 9789715193</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:2px;">info@muabracitydevelopers.com</p>
+      </div>
+      <div id="receiptBody">Loading...</div>
+    </div>
+    <button onclick="printReceipt()" style="width:100%;background:var(--dark);color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;">
+      <i class="fas fa-print"></i> Print Receipt
+    </button>
+  </div>
+</div>
+
+<script>
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('qp_date').value = today;
+if(document.getElementById('rm_date')) document.getElementById('rm_date').value = today;
+
+function getCookie(n){let v=document.cookie.match('(^|;) ?'+n+'=([^;]*)(;|$)');return v?v[2]:null;}
+
+// Method selector for quick pay
+function selectMethod(el, method) {
+  document.querySelectorAll('#quickPayForm .pm-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('qp_method').value = method;
+  document.getElementById('txnField').style.display = ['upi','bank_transfer','online'].includes(method) ? 'block' : 'none';
+  document.getElementById('chequeField').style.display = method === 'cheque' ? 'block' : 'none';
+}
+
+// Method selector for record modal
+function selectMethod2(el, method) {
+  el.closest('.pm-grid').querySelectorAll('.pm-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('rm_method').value = method;
+  document.getElementById('rm_txnField').style.display = ['upi','bank_transfer','online'].includes(method) ? 'block' : 'none';
+  document.getElementById('rm_chequeField').style.display = method === 'cheque' ? 'block' : 'none';
+}
+
+// Filter by method card click
+function filterByMethod(method) {
+  const url = new URL(window.location.href);
+  const current = url.searchParams.get('method');
+  if (current === method) {
+    url.searchParams.delete('method');
+  } else {
+    url.searchParams.set('method', method);
+  }
+  window.location.href = url.toString();
+}
+
+// Open record modal
+function openRecordModal(scheduleId, balance, customerName) {
+  document.getElementById('rm_schedule_id').value = scheduleId || '';
+  document.getElementById('rm_amount').value = balance || '';
+  document.getElementById('rm_customer').value = customerName || '';
+  document.getElementById('recordModal').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Submit quick pay
+function submitQuickPay() {
+  const form = document.getElementById('quickPayForm');
+  const bookingId = document.getElementById('qp_booking').value;
+  const amount = document.getElementById('qp_amount').value;
+  const method = document.getElementById('qp_method').value;
+  const date = document.getElementById('qp_date').value;
+
+  if (!bookingId || !amount) { showToast('❌ Please select booking and enter amount', 'error'); return; }
+
+  const data = {
+    booking_id: bookingId,
+    amount: parseFloat(amount),
+    payment_mode: method,
+    payment_date: date,
+    transaction_id: document.getElementById('qp_txn')?.value || '',
+    notes: form.querySelector('[name=notes]')?.value || '',
+  };
+
+  fetch('/plots/agent/payments/record/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+    body: JSON.stringify(data)
+  }).then(r => r.json()).then(d => {
+    if (d.success) { showToast('✅ Payment recorded!'); setTimeout(() => location.reload(), 1200); }
+    else { showToast('❌ ' + (d.error || 'Error'), 'error'); }
+  }).catch(() => showToast('❌ Network error', 'error'));
+}
+
+// Submit record modal payment
+function submitRecordPayment() {
+  const scheduleId = document.getElementById('rm_schedule_id').value;
+  const amount = document.getElementById('rm_amount').value;
+  const method = document.getElementById('rm_method').value;
+  const date = document.getElementById('rm_date').value;
+  const form = document.getElementById('recordForm');
+
+  if (!amount) { showToast('❌ Enter amount', 'error'); return; }
+
+  const data = {
+    schedule_id: scheduleId,
+    amount: parseFloat(amount),
+    payment_mode: method,
+    payment_date: date,
+    transaction_id: document.getElementById('rm_txn')?.value || '',
+    notes: form.querySelector('[name=notes]')?.value || '',
+  };
+
+  fetch('/plots/agent/payments/record/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+    body: JSON.stringify(data)
+  }).then(r => r.json()).then(d => {
+    if (d.success) { closeModal('recordModal'); showToast('✅ Payment recorded!'); setTimeout(() => location.reload(), 1200); }
+    else { showToast('❌ ' + (d.error || 'Error'), 'error'); }
+  });
+}
+
+// Show receipt
+function showReceipt(paymentId) {
+  document.getElementById('receiptModal').classList.add('open');
+  fetch(`/plots/agent/payments/${paymentId}/receipt/`)
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('receiptBody').innerHTML = `
+        <div class="receipt-row"><span>Receipt No:</span><strong>${d.receipt_number || 'RCP-'+paymentId}</strong></div>
+        <div class="receipt-row"><span>Date:</span><strong>${d.payment_date || '—'}</strong></div>
+        <div class="receipt-row"><span>Customer:</span><strong>${d.customer || '—'}</strong></div>
+        <div class="receipt-row"><span>Booking No:</span><strong>${d.booking_number || '—'}</strong></div>
+        <div class="receipt-row"><span>Plot:</span><strong>${d.plot || '—'}</strong></div>
+        <div class="receipt-row"><span>Project:</span><strong>${d.project || '—'}</strong></div>
+        <div class="receipt-row"><span>Payment Mode:</span><strong>${d.payment_mode || '—'}</strong></div>
+        ${d.transaction_id ? `<div class="receipt-row"><span>Txn ID:</span><strong>${d.transaction_id}</strong></div>` : ''}
+        <div class="receipt-row receipt-total"><span>Amount Paid:</span><strong style="color:var(--green)">₹${d.paid_amount || '0'}</strong></div>
+        <div style="text-align:center;margin-top:16px;font-size:11px;color:var(--muted);">Thank you for your payment!</div>
+      `;
+    });
+}
+
+function printReceipt() { window.print(); }
+
+function sendReminder(paymentId) {
+  if (!confirm('Send WhatsApp reminder to customer?')) return;
+  fetch(`/plots/agent/payments/${paymentId}/remind/`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+    body: '{}'
+  }).then(r => r.json()).then(d => {
+    if (d.success) showToast('✅ Reminder sent!');
+    if (d.whatsapp_url) window.open(d.whatsapp_url, '_blank');
+  });
+}
+
+function sendAllReminders() {
+  showToast('📤 Sending reminders to all overdue customers...');
+}
+
+// Monthly chart
+const chartData = {{ monthly_chart_json|safe }};
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: chartData.map(d => d.month),
+    datasets: [{
+      label: 'Collected (₹)',
+      data: chartData.map(d => d.amount),
+      backgroundColor: 'rgba(37,117,252,0.7)',
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+
+function showToast(msg, type='success') {
+  const d = document.createElement('div');
+  d.style.cssText = `position:fixed;top:80px;right:20px;z-index:9999;padding:12px 18px;border-radius:8px;font-weight:600;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.1);background:${type==='error'?'#fee2e2':'#dcfce7'};color:${type==='error'?'#dc2626':'#16a34a'};`;
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 3500);
+}
+
+setTimeout(() => { document.querySelectorAll('.al').forEach(el => el.remove()); }, 4000);
+</script>
+</body>
+</html>

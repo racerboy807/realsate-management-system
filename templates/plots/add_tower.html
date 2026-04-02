@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Tower – {{ project.name }}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0f1117;font-family:'DM Sans',sans-serif;min-height:100vh;}
+.page-head{background:linear-gradient(135deg,#1a2e5a,#2d5a9e);padding:24px 32px;color:#fff;}
+.page-head h1{font-size:1.4rem;font-weight:800;margin:0;}
+.crumb{font-size:.78rem;opacity:.6;margin-bottom:8px;}
+.crumb a{color:#e8b84b;text-decoration:none;}
+.form-wrap{max-width:700px;margin:32px auto;padding:0 24px;}
+.form-card{background:#1e2235;border-radius:16px;border:1px solid rgba(255,255,255,.08);padding:28px;}
+.form-card h2{color:#fff;font-size:1rem;font-weight:800;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);}
+.field-group{margin-bottom:18px;}
+.field-group label{display:block;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.field-group input,.field-group select,.field-group textarea{width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 14px;color:#fff;font-size:.88rem;outline:none;transition:border-color .15s;font-family:'DM Sans',sans-serif;}
+.field-group input:focus,.field-group select:focus,.field-group textarea:focus{border-color:#e8b84b;}
+.field-group select option{background:#1e2235;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.auto-section{background:rgba(232,184,75,.07);border:1.5px solid rgba(232,184,75,.25);border-radius:12px;padding:18px;margin-bottom:20px;}
+.auto-section h3{color:#e8b84b;font-size:.85rem;font-weight:800;margin-bottom:14px;}
+.toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.toggle-row label{color:rgba(255,255,255,.7);font-size:.83rem;}
+.submit-btn{width:100%;background:linear-gradient(135deg,#27ae60,#2ecc71);color:#fff;border:none;border-radius:12px;padding:14px;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.submit-btn:hover{opacity:.9;}
+.back-link{display:block;text-align:center;color:rgba(255,255,255,.5);font-size:.8rem;text-decoration:none;margin-top:14px;}
+.info-tip{background:rgba(255,255,255,.05);border-radius:8px;padding:10px 14px;font-size:.76rem;color:rgba(255,255,255,.5);margin-bottom:18px;border-left:3px solid #e8b84b;}
+</style>
+</head>
+<body>
+<div class="page-head">
+  <div class="crumb"><a href="/plots/project/{{ project.id }}/towers/">{{ project.name }} Towers</a> / Add Tower</div>
+  <h1>🏗️ Add New Tower</h1>
+  <p style="margin:4px 0 0;opacity:.7;font-size:.83rem;">{{ project.name }}</p>
+</div>
+<div class="form-wrap">
+  <div class="form-card">
+    <h2>Tower Details</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="grid2">
+        <div class="field-group">
+          <label>Tower Name *</label>
+          <input type="text" name="name" placeholder="e.g. Tower A, Block 1" required>
+        </div>
+        <div class="field-group">
+          <label>Number of Floors *</label>
+          <input type="number" name="total_floors" value="10" min="1" max="100">
+        </div>
+        <div class="field-group">
+          <label>Units Per Floor *</label>
+          <input type="number" name="units_per_floor" value="4" min="1" max="50">
+        </div>
+        <div class="field-group">
+          <label>Display Order</label>
+          <input type="number" name="order" value="0" min="0">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Description</label>
+        <textarea name="description" rows="2" placeholder="Optional notes about this tower"></textarea>
+      </div>
+      <div class="auto-section">
+        <h3>⚡ Auto-Create Units</h3>
+        <div class="info-tip">Enable to automatically generate all units for every floor (e.g. 10 floors × 4 units = 40 units created instantly)</div>
+        <div class="toggle-row">
+          <input type="checkbox" name="auto_create" value="yes" id="autoCreate" onchange="document.getElementById('autoFields').style.display=this.checked?'block':'none'">
+          <label for="autoCreate">Auto-create all units for this tower</label>
+        </div>
+        <div id="autoFields" style="display:none;">
+          <div class="grid2">
+            <div class="field-group">
+              <label>Unit Types (comma separated)</label>
+              <input type="text" name="unit_types" value="2bhk" placeholder="e.g. 1bhk,2bhk,2bhk,3bhk">
+            </div>
+            <div class="field-group">
+              <label>Area per Unit (sq.ft)</label>
+              <input type="number" name="unit_area" value="1000" min="100">
+            </div>
+            <div class="field-group">
+              <label>Price per sq.ft (₹)</label>
+              <input type="number" name="price_per_sqft" value="3000" min="100">
+            </div>
+          </div>
+          <div class="info-tip">Units will be named: <strong>A-101, A-102...</strong> (TowerLetter-FloorUnit).<br>Unit types rotate per unit position on each floor.</div>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn">🏗️ Create Tower</button>
+    </form>
+    <a href="{% url 'plots:apartment_towers' project.id %}" class="back-link">← Back to Towers</a>
+  </div>
+</div>
+</body>
+</html>

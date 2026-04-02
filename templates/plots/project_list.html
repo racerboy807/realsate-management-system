@@ -1,0 +1,369 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Projects – Muabra City Developers</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #f5f5f5;
+        color: #1a1a1a;
+        min-height: 100vh;
+      }
+      .topnav {
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        height: 56px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      }
+      .topnav-brand {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.1rem;
+        color: #1a1a1a;
+        text-decoration: none;
+        margin-right: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .topnav-brand span {
+        color: #2575fc;
+      }
+      .topnav-links {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .topnav-links a {
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #555;
+        text-decoration: none;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .topnav-links a:hover {
+        background: #f3f4f6;
+        color: #111;
+      }
+      .projects-hero {
+        background: linear-gradient(135deg, #0f2b5b 0%, #1a4a9e 100%);
+        padding: 50px 0 40px;
+        text-align: center;
+        color: #fff;
+      }
+      .projects-hero h1 {
+        font-size: 2.2rem;
+        font-weight: 900;
+        margin-bottom: 10px;
+      }
+      .projects-hero p {
+        font-size: 1rem;
+        opacity: 0.7;
+      }
+      .projects-wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 28px;
+      }
+      .project-card {
+        background: #fff;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.09);
+        border: 1px solid #e8edf5;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .project-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+      }
+      .card-img-wrap {
+        height: 200px;
+        background: linear-gradient(135deg, #0f2b5b, #1a4a9e);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #f8f9fc;
+      }
+      .card-img-wrap .no-img {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        font-size: 3.5rem;
+        opacity: 0.3;
+      }
+      .avail-badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: #27ae60;
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 5px 12px;
+        border-radius: 20px;
+        letter-spacing: 0.5px;
+      }
+      .card-body {
+        padding: 22px;
+      }
+      .card-title {
+        font-size: 1.1rem;
+        font-weight: 900;
+        color: #0f2b5b;
+        margin-bottom: 5px;
+      }
+      .card-location {
+        font-size: 0.82rem;
+        color: #888;
+        margin-bottom: 16px;
+      }
+      .card-location i {
+        color: #e74c3c;
+      }
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .stat-item {
+        border-radius: 10px;
+        padding: 10px 6px;
+        text-align: center;
+      }
+      .stat-item .num {
+        font-size: 1.2rem;
+        font-weight: 900;
+        line-height: 1;
+      }
+      .stat-item .lbl {
+        font-size: 0.6rem;
+        color: #999;
+        margin-top: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .btn-map {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 12px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #0f2b5b, #1a4a9e);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.88rem;
+        text-decoration: none;
+        transition: opacity 0.15s;
+      }
+      .btn-map:hover {
+        opacity: 0.88;
+      }
+      .add-btn-wrap {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 24px;
+      }
+      .btn-add {
+        background: linear-gradient(135deg, #e8b84b, #f5d070);
+        color: #1a1a1a;
+        font-weight: 800;
+        padding: 10px 22px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 0.88rem;
+        display: inline-block;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: #aaa;
+      }
+      .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 16px;
+        display: block;
+      }
+      @media (max-width: 700px) {
+        .projects-hero h1 {
+          font-size: 1.5rem;
+        }
+        .projects-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="topnav">
+      <a href="#" class="topnav-brand">
+        <img
+          src="{% static 'images/muabra_logo.jpeg' %}"
+          alt="Muabra City Developers"
+          style="height: 50px; width: auto"
+        />
+      </a>
+      <div class="topnav-links">
+        <a href="{% url 'plots:agent_dashboard' %}"
+          ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+        >
+        <a href="{% url 'plots:booking_list' %}"
+          ><i class="fas fa-file-contract"></i> Bookings</a
+        >
+        <a href="{% url 'plots:enquiries' %}"
+          ><i class="fas fa-bell"></i> Enquiries</a
+        >
+        <a href="/admin/"><i class="fas fa-cog"></i></a>
+      </div>
+    </nav>
+
+    <div class="projects-hero">
+      <h1>🏙️ Our Projects</h1>
+      <p>Browse premium real estate projects and interactive site maps</p>
+      <!-- Back to Home button -->
+<a href="/" style="
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.15);
+  border:1.5px solid rgba(255,255,255,0.4);
+  color:#fff;text-decoration:none;
+  padding:8px 18px;border-radius:8px;
+  font-size:13px;font-weight:600;
+  font-family:'Poppins',sans-serif;
+  margin-bottom:16px;
+  transition:background .2s;
+" onmouseover="this.style.background='rgba(255,255,255,0.25)'"
+   onmouseout="this.style.background='rgba(255,255,255,0.15)'">
+  ← Home
+</a>
+
+
+    </div>
+
+    <div class="projects-wrap">
+      {% if is_agent %}
+      <div class="add-btn-wrap">
+        <a href="/admin/plots/project/add/" class="btn-add"
+          >+ Add New Project</a
+        >
+      </div>
+      {% endif %} {% if projects %}
+      <div class="projects-grid">
+        {% for project in projects %} {% with stats=project.get_stats %}
+        <div class="project-card">
+          <div class="card-img-wrap">
+            {% if project.map_image %}
+            <img src="{{ project.map_image.url }}" alt="{{ project.name }}" />
+            {% else %}
+            <div class="no-img">🏗️</div>
+            {% endif %}
+            <span class="avail-badge">{{ stats.available }} Available</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">{{ project.name }}</div>
+            <div class="card-location">
+              <i class="fas fa-map-marker-alt"></i> {{ project.location }}
+            </div>
+            {% if project.description and project.description != "null" %}
+            <p
+              style="
+                font-size: 0.82rem;
+                color: #666;
+                margin-bottom: 14px;
+                line-height: 1.6;
+              "
+            >
+              {{ project.description|truncatewords:18 }}
+            </p>
+            {% endif %}
+            <div class="stats-row">
+              <div class="stat-item" style="background: #f0faf4">
+                <div class="num" style="color: #27ae60">
+                  {{ stats.available }}
+                </div>
+                <div class="lbl">Available</div>
+              </div>
+              <div class="stat-item" style="background: #fff8f0">
+                <div class="num" style="color: #e67e22">{{ stats.booked }}</div>
+                <div class="lbl">Booked</div>
+              </div>
+              <div class="stat-item" style="background: #fff0f0">
+                <div class="num" style="color: #e74c3c">{{ stats.sold }}</div>
+                <div class="lbl">Sold</div>
+              </div>
+              <div class="stat-item" style="background: #f4f0ff">
+                <div class="num" style="color: #8e44ad">{{ stats.total }}</div>
+                <div class="lbl">Total</div>
+              </div>
+            </div>
+            {% if project.project_type == 'apartments' %}
+            <a
+              href="{% url 'plots:apartment_towers' project.id %}"
+              class="btn-map"
+              >🏢 View Towers & Floors</a
+            >
+            {% else %}
+            <a href="{% url 'plots:sitemap' project.id %}" class="btn-map"
+              >🗺️ View Site Map</a
+            >
+            {% endif %}
+          </div>
+        </div>
+        {% endwith %} {% endfor %}
+      </div>
+
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-building"></i>
+        <h4>No projects available yet</h4>
+        {% if request.user.is_superuser %}
+        <a
+          href="/admin/plots/project/add/"
+          class="btn-add"
+          style="margin-top: 16px"
+          >+ Add First Project</a
+        >
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>

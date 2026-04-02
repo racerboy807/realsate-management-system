@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment Successful | Muabra City Developers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:"Poppins",sans-serif;background:#f4f7ff;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+    .card{background:#fff;border-radius:20px;padding:48px 40px;text-align:center;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.08);}
+    .success-icon{width:90px;height:90px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:2.8rem;animation:pop .4s ease;}
+    @keyframes pop{0%{transform:scale(0);}80%{transform:scale(1.1);}100%{transform:scale(1);}}
+    h1{color:#273272;font-size:1.6rem;font-weight:700;margin-bottom:10px;}
+    p{color:#888;font-size:14px;line-height:1.7;}
+    .txn{background:#f0f4ff;border-radius:10px;padding:14px 20px;margin:20px 0;font-size:13px;}
+    .txn strong{color:#2575fc;display:block;margin-top:4px;font-size:1rem;}
+    .btn{display:inline-block;background:linear-gradient(135deg,#273272,#2575fc);color:#fff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:700;margin-top:8px;}
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="success-icon">✅</div>
+  <h1>Payment Successful!</h1>
+  <p>Your payment has been received. Our team will confirm your booking shortly.</p>
+  <div class="txn">
+    Transaction ID
+    <strong>{{ payment_id }}</strong>
+  </div>
+  <p style="font-size:12px;">A confirmation will be sent to your registered email & phone number.</p>
+  <a href="{% url 'plots:agent_dashboard' %}" class="btn">Go to Dashboard</a>
+</div>
+</body>
+</html>

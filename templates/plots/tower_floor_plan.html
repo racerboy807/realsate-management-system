@@ -1,0 +1,242 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ tower.name }} – Floor {{ current_floor }}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0f1117;font-family:'DM Sans',sans-serif;color:#fff;}
+.layout{display:flex;height:100vh;overflow:hidden;}
+.lp{width:260px;flex-shrink:0;background:#161b27;border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;overflow-y:auto;}
+.lp-head{background:linear-gradient(135deg,#1a2e5a,#2d5a9e);padding:14px 16px;color:#fff;flex-shrink:0;}
+.lp-head h4{margin:0;font-size:.95rem;font-weight:800;}
+.lp-head p{margin:3px 0 0;font-size:.72rem;opacity:.7;}
+.lp-head a{display:inline-block;margin-top:8px;font-size:.72rem;color:rgba(255,255,255,.5);text-decoration:none;}
+.lp-head a:hover{color:#e8b84b;}
+.floor-list{padding:8px;flex:1;}
+.floor-btn{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;font-size:.82rem;color:rgba(255,255,255,.7);transition:all .15s;text-decoration:none;width:100%;margin-bottom:3px;}
+.floor-btn:hover{background:rgba(255,255,255,.05);}
+.floor-btn.active{background:rgba(232,184,75,.15);color:#e8b84b;font-weight:700;}
+.lp-stats{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:.75rem;color:rgba(255,255,255,.5);}
+.stat-row-s{display:flex;justify-content:space-between;margin-bottom:4px;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.top-bar{background:#1e2040;padding:10px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.floor-tabs{display:flex;gap:4px;flex:1;overflow-x:auto;padding-bottom:2px;}
+.ftab{padding:6px 14px;border-radius:6px;font-size:.78rem;font-weight:600;color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.1);transition:all .15s;white-space:nowrap;text-decoration:none;}
+.ftab:hover{border-color:rgba(232,184,75,.4);color:#e8b84b;}
+.ftab.active{background:#e8b84b;color:#1a2e5a;border-color:#e8b84b;}
+.map-area{flex:1;overflow:auto;background:#141428;padding:24px;}
+.unit-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-width:900px;margin:0 auto;}
+.unit-card{border-radius:12px;border:2px solid rgba(255,255,255,.12);padding:14px;cursor:pointer;transition:all .2s;position:relative;min-height:100px;display:flex;flex-direction:column;justify-content:space-between;}
+.unit-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.unit-num{font-size:.95rem;font-weight:800;color:#fff;}
+.unit-type{font-size:.7rem;color:rgba(255,255,255,.6);margin-top:2px;}
+.unit-area{font-size:.72rem;color:rgba(255,255,255,.5);}
+.unit-price{font-size:.8rem;font-weight:700;color:#e8b84b;margin-top:4px;}
+.unit-status{display:inline-block;padding:3px 8px;border-radius:20px;font-size:.65rem;font-weight:700;color:#fff;margin-top:6px;}
+.block-timer{position:absolute;top:8px;right:8px;background:rgba(243,156,18,.2);border:1px solid #f39c12;border-radius:6px;padding:2px 7px;font-size:.68rem;font-weight:700;color:#f39c12;}
+.legend-bar{display:flex;gap:12px;flex-wrap:wrap;padding:8px 20px;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;}
+.leg-i{display:flex;align-items:center;gap:5px;font-size:.72rem;color:rgba(255,255,255,.6);}
+.leg-d{width:10px;height:10px;border-radius:2px;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.show{display:flex;}
+.modal{background:#1e2235;border-radius:16px;border:1px solid rgba(255,255,255,.1);width:480px;max-width:96vw;max-height:90vh;overflow-y:auto;padding:24px;}
+.modal h3{color:#fff;margin-bottom:4px;font-size:1.1rem;}
+.modal-sub{color:rgba(255,255,255,.5);font-size:.8rem;margin-bottom:18px;}
+.detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.83rem;}
+.detail-label{color:rgba(255,255,255,.5);}
+.detail-val{color:#fff;font-weight:600;}
+.price-big{font-size:1.4rem;font-weight:800;color:#e8b84b;margin:12px 0 4px;}
+.modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.ma-btn{flex:1;padding:11px;border-radius:8px;border:none;font-size:.82rem;font-weight:700;cursor:pointer;min-width:100px;font-family:'DM Sans',sans-serif;}
+.ma-primary{background:linear-gradient(135deg,#27ae60,#2ecc71);color:#fff;}
+.ma-block{background:rgba(243,156,18,.2);color:#f39c12;border:1px solid #f39c12;}
+.ma-enquiry{background:rgba(41,128,185,.2);color:#3498db;border:1px solid #3498db;}
+.ma-close{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);}
+.timer-display{text-align:center;padding:12px;background:rgba(243,156,18,.1);border-radius:8px;border:1px solid rgba(243,156,18,.3);margin-top:8px;}
+.timer-num{font-size:1.6rem;font-weight:900;color:#f39c12;letter-spacing:2px;}
+.block-form{background:rgba(243,156,18,.08);border:1px solid rgba(243,156,18,.3);border-radius:10px;padding:14px;margin-top:12px;display:none;}
+.block-form.show{display:block;}
+.bf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.bf-input{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#fff;padding:8px 10px;font-size:.8rem;width:100%;outline:none;font-family:'DM Sans',sans-serif;}
+.bf-label{font-size:.72rem;color:rgba(255,255,255,.5);display:block;margin-bottom:4px;}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="lp">
+    <div class="lp-head">
+      <h4>{{ tower.name }}</h4>
+      <p>{{ tower.project.name }}</p>
+      <a href="{% url 'plots:apartment_towers' tower.project.id %}">← All Towers</a>
+    </div>
+    <div class="floor-list">
+      {% for f in floors %}
+      <a href="{% url 'plots:tower_floor' tower.id f %}" class="floor-btn {% if f == current_floor %}active{% endif %}">
+        <span>Floor {{ f }}</span>
+        <div style="display:flex;gap:2px;"><div style="width:8px;height:8px;border-radius:2px;background:#27ae60;"></div></div>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="lp-stats">
+      <div style="font-weight:700;color:rgba(255,255,255,.7);margin-bottom:6px;">Floor {{ current_floor }} Stats</div>
+      <div class="stat-row-s"><span>Total Units</span><span style="color:#fff;font-weight:700;">{{ units.count }}</span></div>
+      <div class="stat-row-s"><span>Available</span><span style="color:#27ae60;font-weight:700;">{{ units|length }}</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="top-bar">
+      <div style="color:rgba(255,255,255,.6);font-size:.82rem;">{{ tower.name }} →</div>
+      <div class="floor-tabs">
+        {% for f in floors %}
+        <a href="{% url 'plots:tower_floor' tower.id f %}" class="ftab {% if f == current_floor %}active{% endif %}">Floor {{ f }}</a>
+        {% endfor %}
+      </div>
+      {% if is_agent %}
+      <a href="{% url 'plots:add_tower' tower.project.id %}" style="background:#e8b84b;color:#1a2e5a;padding:8px 14px;border-radius:8px;font-size:.78rem;font-weight:800;text-decoration:none;">+ Add Tower</a>
+      {% endif %}
+    </div>
+    <div class="legend-bar">
+      <div class="leg-i"><div class="leg-d" style="background:#27ae60;"></div>Available</div>
+      <div class="leg-i"><div class="leg-d" style="background:#f39c12;"></div>Blocked</div>
+      <div class="leg-i"><div class="leg-d" style="background:#e67e22;"></div>Token</div>
+      <div class="leg-i"><div class="leg-d" style="background:#e74c3c;"></div>Booked</div>
+      <div class="leg-i"><div class="leg-d" style="background:#c0392b;"></div>Sold</div>
+    </div>
+    <div class="map-area">
+      <div class="unit-grid">
+        {% for unit in units %}
+        <div class="unit-card" style="background:{{ unit.get_status_color }}22;border-color:{{ unit.get_status_color }}66;" onclick="showUnit({{ unit.id }})">
+          {% if unit.hold_expiry %}<div class="block-timer" id="timer-{{ unit.id }}">⏱ --:--</div>{% endif %}
+          <div>
+            <div class="unit-num">{{ unit.unit_number }}</div>
+            <div class="unit-type">{{ unit.get_unit_type_display }}</div>
+            <div class="unit-area">{{ unit.area_sqft }} sq.ft</div>
+          </div>
+          <div>
+            <div class="unit-price">₹{{ unit.get_total_price|floatformat:0 }}</div>
+            <span class="unit-status" style="background:{{ unit.get_status_color }};">{{ unit.get_status_display }}</span>
+          </div>
+        </div>
+        {% empty %}
+        <div style="grid-column:1/-1;text-align:center;padding:60px;color:rgba(255,255,255,.4);">
+          <div style="font-size:2.5rem;margin-bottom:12px;">🏠</div>
+          <p>No units on this floor yet.</p>
+          {% if is_agent %}<a href="{% url 'plots:add_tower' tower.project.id %}" style="color:#e8b84b;">Add units via tower settings →</a>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="unitModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+      <div><h3 id="mUnitNum">Unit</h3><div class="modal-sub" id="mUnitSub"></div></div>
+      <span id="mStatus" style="padding:5px 14px;border-radius:20px;font-size:.75rem;font-weight:700;color:#fff;"></span>
+    </div>
+    <div id="mBlockTimer" style="display:none;" class="timer-display">
+      <div style="font-size:.75rem;color:rgba(255,255,255,.5);margin-bottom:4px;">⏱ Block expires in</div>
+      <div class="timer-num" id="mTimerNum">--:--</div>
+    </div>
+    <div class="price-big" id="mPrice">₹0</div>
+    <div>
+      <div class="detail-row"><span class="detail-label">Floor</span><span class="detail-val" id="mFloor">-</span></div>
+      <div class="detail-row"><span class="detail-label">Type</span><span class="detail-val" id="mType">-</span></div>
+      <div class="detail-row"><span class="detail-label">Area</span><span class="detail-val" id="mArea">-</span></div>
+      <div class="detail-row"><span class="detail-label">Facing</span><span class="detail-val" id="mFacing">-</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="ma-btn ma-primary" onclick="alert('Booking form coming soon')">📋 Book Now</button>
+      {% if is_agent %}<button class="ma-btn ma-block" onclick="toggleBlockForm()">⏱ Block Unit</button>{% endif %}
+      <button class="ma-btn ma-enquiry" onclick="alert('Enquiry form coming soon')">✉️ Enquire</button>
+      <button class="ma-btn ma-close" onclick="closeModal()">✕ Close</button>
+    </div>
+    {% if is_agent %}
+    <div class="block-form" id="blockForm">
+      <div style="font-size:.82rem;font-weight:700;color:#f39c12;margin-bottom:10px;">⏱ Set Block Duration</div>
+      <div class="bf-row">
+        <div><label class="bf-label">Hours</label><input class="bf-input" type="number" id="bHours" value="0" min="0" max="72" placeholder="0"></div>
+        <div><label class="bf-label">Minutes</label><input class="bf-input" type="number" id="bMins" value="30" min="0" max="59" placeholder="30"></div>
+      </div>
+      <div class="bf-row">
+        <div><label class="bf-label">Customer Name</label><input class="bf-input" type="text" id="bCustName" placeholder="Optional"></div>
+        <div><label class="bf-label">Phone</label><input class="bf-input" type="text" id="bCustPhone" placeholder="Optional"></div>
+      </div>
+      <button onclick="submitBlock()" style="width:100%;background:linear-gradient(135deg,#e67e22,#f39c12);color:#fff;border:none;border-radius:8px;padding:10px;font-weight:700;cursor:pointer;margin-top:8px;font-family:'DM Sans',sans-serif;">🔒 Block This Unit</button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+const UNIT_DATA = {{ unit_data_json|safe }};
+const CSRF = '{{ csrf_token }}';
+const TOWER_NAME = '{{ tower.name|escapejs }}';
+let currentUnitId = null, timerInterval = null;
+const unitMap = {};
+UNIT_DATA.forEach(u => unitMap[u.id] = u);
+
+function showUnit(id) {
+  const u = unitMap[id]; if (!u) return;
+  currentUnitId = id;
+  document.getElementById('mUnitNum').textContent = u.number;
+  document.getElementById('mUnitSub').textContent = TOWER_NAME + ' · Floor ' + u.floor;
+  document.getElementById('mStatus').textContent = u.status.charAt(0).toUpperCase()+u.status.slice(1);
+  document.getElementById('mStatus').style.background = u.color;
+  document.getElementById('mPrice').textContent = '₹'+parseInt(u.total_price).toLocaleString('en-IN');
+  document.getElementById('mFloor').textContent = 'Floor '+u.floor;
+  document.getElementById('mType').textContent = u.type_display;
+  document.getElementById('mArea').textContent = u.area+' sq.ft';
+  document.getElementById('mFacing').textContent = u.facing||'Not specified';
+  const td = document.getElementById('mBlockTimer');
+  if (u.block_seconds > 0) { td.style.display='block'; startModalTimer(u.block_seconds); }
+  else { td.style.display='none'; clearInterval(timerInterval); }
+  document.getElementById('unitModal').classList.add('show');
+  document.getElementById('blockForm').classList.remove('show');
+}
+
+function closeModal() { document.getElementById('unitModal').classList.remove('show'); clearInterval(timerInterval); }
+function toggleBlockForm() { document.getElementById('blockForm').classList.toggle('show'); }
+
+function startModalTimer(seconds) {
+  clearInterval(timerInterval);
+  let s = seconds;
+  const el = document.getElementById('mTimerNum');
+  function tick() {
+    if (s <= 0) { clearInterval(timerInterval); el.textContent='EXPIRED'; el.style.color='#e74c3c'; return; }
+    const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+    el.textContent = h>0?h+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+    s--;
+  }
+  tick(); timerInterval = setInterval(tick, 1000);
+}
+
+function submitBlock() {
+  if (!currentUnitId) return;
+  const data = { hours: parseInt(document.getElementById('bHours').value)||0, minutes: parseInt(document.getElementById('bMins').value)||30, customer_name: document.getElementById('bCustName').value, customer_phone: document.getElementById('bCustPhone').value };
+  if (!data.hours && !data.minutes) { alert('Please set a duration!'); return; }
+  fetch('/plots/agent/unit/'+currentUnitId+'/block/', { method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':CSRF}, body:JSON.stringify(data) })
+    .then(r=>r.json()).then(d => {
+      if (d.success) { const u=unitMap[currentUnitId]; u.block_seconds=d.seconds_remaining; u.status='blocked'; u.color='#f39c12'; startModalTimer(d.seconds_remaining); document.getElementById('mBlockTimer').style.display='block'; document.getElementById('mStatus').textContent='Blocked'; document.getElementById('mStatus').style.background='#f39c12'; document.getElementById('blockForm').classList.remove('show'); alert('Unit blocked!'); }
+      else alert('Error: '+d.error);
+    }).catch(()=>alert('Request failed.'));
+}
+
+UNIT_DATA.forEach(u => {
+  if (u.block_seconds > 0) {
+    const el = document.getElementById('timer-'+u.id); if (!el) return;
+    let s = u.block_seconds;
+    const tick = () => { if (s<=0){el.textContent='⏱ Expired';return;} const m=Math.floor(s/60),sec=s%60; el.textContent='⏱ '+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'); s--; };
+    tick(); setInterval(tick, 1000);
+  }
+});
+</script>
+</body>
+</html>

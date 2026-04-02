@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Bookings – Muabra</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#2575FC;--primary-dark:#1a5ce8;--muted:#6b7280;--border:#e5e7eb;--grad:linear-gradient(135deg,#0a1628 0%,#1a3a6e 100%);--green:#16a34a;--red:#dc2626;--bg:#f5f5f5;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:#1a1a1a;}
+.topnav{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.topnav-brand{font-family:'DM Serif Display',serif;font-size:1.1rem;color:#1a1a1a;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px;}
+.topnav-brand span{color:var(--primary);}
+.topnav-links a{padding:6px 12px;border-radius:7px;font-size:.82rem;font-weight:600;color:#555;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.topnav-links a:hover{background:#f3f4f6;color:#111;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:none;border:1.5px solid transparent;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.btn-success{background:#16a34a;color:#fff;border-color:#16a34a;}.btn-success:hover{background:#15803d;}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary);}.btn-primary:hover{background:var(--primary-dark);}
+.btn-outline{background:#fff;color:#444;border-color:var(--border);}.btn-outline:hover{border-color:#999;color:#111;}
+.btn-sm{padding:5px 12px;font-size:.76rem;}
+.card{background:#fff;border-radius:12px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.04);overflow:hidden;margin-bottom:16px;}
+.card-body{padding:16px 18px;}
+.form-control{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.83rem;outline:none;font-family:'DM Sans',sans-serif;background:#fafafa;}
+.form-control:focus{border-color:var(--primary);background:#fff;}
+.form-label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:block;}
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl thead th{padding:10px 14px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700;}
+.tbl tbody td{padding:11px 14px;border-bottom:1px solid #f8f8f8;vertical-align:middle;}
+.tbl tbody tr:last-child td{border-bottom:none;}
+.tbl tbody tr:hover{background:#fafafa;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:700;text-transform:uppercase;}
+.badge-active,.badge-confirmed{background:#d1fae5;color:#065f46;}
+.badge-pending{background:#fef3c7;color:#92400e;}
+.badge-cancelled{background:#fee2e2;color:#991b1b;}
+.badge-completed,.badge-registered{background:#dbeafe;color:#1d4ed8;}
+.badge-token{background:#ede9fe;color:#5b21b6;}
+.badge-agreement{background:#e0f2fe;color:#0369a1;}
+.badge-enquiry{background:#f3f4f6;color:#374151;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-state i{font-size:2.5rem;opacity:.25;display:block;margin-bottom:12px;}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a href="{% url 'plots:sitemap' %}" class="topnav-brand"><img src="{% static 'images/muabra_logo.jpeg' %}" alt="Muabra City Developers" style="height:50px;width:auto;"></a>
+  <div class="topnav-links">
+    <a href="{% url 'plots:agent_dashboard' %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{% url 'plots:sitemap' %}"><i class="fas fa-map"></i> Projects</a>
+    <a href="{% url 'plots:enquiries' %}"><i class="fas fa-comments"></i> Enquiries</a>
+    <a href="/admin/"><i class="fas fa-cog"></i></a>
+  </div>
+</nav>
+<div style="padding:24px;max-width:1400px;margin:0 auto;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+    <div><h1 style="font-size:1.4rem;font-weight:900;color:var(--primary);">Bookings</h1><p style="color:var(--muted);font-size:.83rem;">Manage all property bookings</p></div>
+    <a href="{% url 'plots:sitemap' %}" class="btn btn-success"><i class="fas fa-plus"></i> New Booking</a>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-body" style="padding:14px 16px;">
+      <form method="GET" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:160px;"><label class="form-label">Search</label><input type="text" name="q" value="{{ search }}" placeholder="Booking #, customer, plot…" class="form-control"></div>
+        <div style="min-width:150px;"><label class="form-label">Status</label><select name="status" class="form-control"><option value="">All Status</option><option value="enquiry" {% if status_filter == 'enquiry' %}selected{% endif %}>Enquiry</option><option value="token" {% if status_filter == 'token' %}selected{% endif %}>Token Paid</option><option value="agreement" {% if status_filter == 'agreement' %}selected{% endif %}>Agreement</option><option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option><option value="registered" {% if status_filter == 'registered' %}selected{% endif %}>Registered</option><option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option></select></div>
+        <div style="min-width:150px;"><label class="form-label">Project</label><select name="project" class="form-control"><option value="">All Projects</option>{% for p in projects %}<option value="{{ p.id }}" {% if project_filter == p.id|stringformat:'s' %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{% url 'plots:booking_list' %}" class="btn btn-outline">Clear</a>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    {% if bookings %}
+    <div style="overflow-x:auto;">
+      <table class="tbl">
+        <thead><tr><th>Booking #</th><th>Plot</th><th>Project</th><th>Customer</th><th>Agent</th><th>Amount</th><th>Paid</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td style="font-weight:800;color:var(--primary);">{{ b.booking_number }}</td>
+          <td style="font-weight:600;">{{ b.plot.plot_number }}</td>
+          <td style="font-size:.8rem;color:var(--muted);">{{ b.plot.project.name }}</td>
+          <td>{{ b.customer.get_full_name|default:b.customer.username }}</td>
+          <td style="font-size:.8rem;color:var(--muted);">{{ b.agent.get_full_name|default:"Direct" }}</td>
+          <td style="font-weight:700;">₹{{ b.agreed_price|floatformat:0 }}</td>
+          <td><div style="font-size:.78rem;color:var(--green);font-weight:600;">₹{{ b.total_paid|floatformat:0 }}</div><div style="width:60px;height:4px;background:#f3f4f6;border-radius:2px;margin-top:3px;"><div style="width:{{ b.payment_percentage }}%;height:100%;background:var(--green);border-radius:2px;"></div></div></td>
+          <td><span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span></td>
+          <td style="font-size:.78rem;color:var(--muted);">{{ b.booking_date|date:"d M Y" }}</td>
+          <td><a href="{% url 'plots:booking_detail' b.id %}" class="btn btn-outline btn-sm">View →</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-file-contract"></i><p>No bookings found matching your filters.</p><a href="{% url 'plots:sitemap' %}" class="btn btn-primary" style="margin-top:12px;display:inline-flex;">Create First Booking</a></div>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>

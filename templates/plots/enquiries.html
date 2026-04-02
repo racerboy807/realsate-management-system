@@ -1,0 +1,271 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enquiries – Muabra Realty</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #2575fc;
+        --primary-dark: #1a5ce8;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --grad: linear-gradient(135deg, #0a1628 0%, #1a3a6e 100%);
+        --bg: #f5f5f5;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: #1a1a1a;
+        min-height: 100vh;
+      }
+      .topnav {
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        height: 56px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      }
+      .topnav-brand {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.1rem;
+        color: #1a1a1a;
+        text-decoration: none;
+        margin-right: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .topnav-brand span {
+        color: var(--primary);
+      }
+      .topnav-links {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .topnav-links a {
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #555;
+        text-decoration: none;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .topnav-links a:hover {
+        background: #f3f4f6;
+        color: #111;
+      }
+      .page-header {
+        background: var(--grad);
+        padding: 28px 32px;
+        color: #fff;
+      }
+      .page-header h1 {
+        font-size: 1.4rem;
+        font-weight: 900;
+        margin: 0;
+      }
+      .page-header p {
+        opacity: 0.7;
+        font-size: 0.85rem;
+        margin-top: 5px;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 28px auto;
+        padding: 0 24px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      thead tr {
+        background: #f8fafc;
+      }
+      thead th {
+        padding: 13px 16px;
+        text-align: left;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+        font-weight: 700;
+        border-bottom: 1px solid var(--border);
+      }
+      thead th:first-child {
+        padding-left: 24px;
+      }
+      tbody td {
+        padding: 13px 16px;
+        border-bottom: 1px solid #f3f4f6;
+        vertical-align: middle;
+        color: #374151;
+      }
+      tbody td:first-child {
+        padding-left: 24px;
+        font-weight: 700;
+        color: #111;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover {
+        background: #fafbff;
+      }
+      .plot-link {
+        color: var(--primary);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .plot-link:hover {
+        text-decoration: underline;
+      }
+      .phone-link {
+        color: #374151;
+        text-decoration: none;
+        font-size: 0.83rem;
+      }
+      .phone-link:hover {
+        color: var(--primary);
+      }
+      .text-muted {
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--muted);
+      }
+      .empty-state i {
+        font-size: 3rem;
+        opacity: 0.2;
+        display: block;
+        margin-bottom: 14px;
+      }
+      .empty-state p {
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="topnav">
+      <a href="{% url 'plots:sitemap' %}" class="topnav-brand">
+        <img
+          src="{% static 'images/muabra_logo.jpeg' %}"
+          alt="Muabra City Developers"
+          style="height: 50px; width: auto"
+        />
+      </a>
+      <div class="topnav-links">
+        <a href="{% url 'plots:agent_dashboard' %}"
+          ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+        >
+        <a href="{% url 'plots:sitemap' %}"
+          ><i class="fas fa-map"></i> Projects</a
+        >
+        <a href="{% url 'plots:booking_list' %}"
+          ><i class="fas fa-file-contract"></i> Bookings</a
+        >
+        <a href="/admin/"><i class="fas fa-cog"></i></a>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <h1>
+        <i class="fas fa-bell" style="margin-right: 10px"></i>Plot Enquiries
+      </h1>
+      <p>Customer enquiries from site map</p>
+    </div>
+
+    <div class="wrap">
+      <div class="card">
+        {% if enquiries %}
+        <div style="overflow-x: auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Plot</th>
+                <th>Project</th>
+                <th>Message</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in enquiries %}
+              <tr>
+                <td>{{ e.name }}</td>
+                <td>
+                  <a href="tel:{{ e.phone }}" class="phone-link"
+                    ><i
+                      class="fas fa-phone"
+                      style="
+                        font-size: 0.7rem;
+                        margin-right: 5px;
+                        color: var(--muted);
+                      "
+                    ></i
+                    >{{ e.phone }}</a
+                  >
+                </td>
+                <td>
+                  <a
+                    href="{% url 'plots:sitemap' e.plot.project.id %}"
+                    class="plot-link"
+                    >Plot {{ e.plot.plot_number }}</a
+                  >
+                </td>
+                <td class="text-muted">{{ e.plot.project.name }}</td>
+                <td class="text-muted">
+                  {{ e.message|truncatewords:10|default:"—" }}
+                </td>
+                <td class="text-muted">{{ e.created_at|date:"d M, H:i" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <p>No enquiries received yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </body>
+</html>

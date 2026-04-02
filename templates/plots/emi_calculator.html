@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMI Calculator – Muabra</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{background:#f5f5f0;font-family:'DM Sans',sans-serif;}
+.page-wrap{max-width:900px;margin:0 auto;padding:28px;}
+.page-title{font-size:1.5rem;font-weight:900;color:#111;margin-bottom:4px;}
+.page-sub{font-size:.82rem;color:#aaa;margin-bottom:28px;}
+.emi-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.emi-card{background:#fff;border-radius:16px;border:1px solid #e8e8e0;padding:24px;}
+.emi-card-title{font-size:.88rem;font-weight:800;color:#111;border-bottom:2px solid #f0f0f0;padding-bottom:10px;margin-bottom:20px;}
+.slider-group{margin-bottom:20px;}
+.sl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.sl-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#aaa;}
+.sl-value{font-size:1rem;font-weight:800;color:#0a6cff;}
+input[type=range]{width:100%;-webkit-appearance:none;height:5px;border-radius:3px;outline:none;background:linear-gradient(to right,#0a6cff 0%,#0a6cff var(--val,50%),#e8e8e0 var(--val,50%),#e8e8e0 100%);cursor:pointer;margin-bottom:4px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#0a6cff;box-shadow:0 2px 6px rgba(10,108,255,.4);cursor:pointer;}
+.sl-minmax{display:flex;justify-content:space-between;font-size:.65rem;color:#ccc;}
+.result-card{background:linear-gradient(135deg,#0a1628,#1a3a6e);border-radius:16px;padding:24px;color:#fff;}
+.emi-big{text-align:center;margin-bottom:20px;}
+.emi-big-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.5);margin-bottom:4px;}
+.emi-big-val{font-size:2.8rem;font-weight:900;color:#fff;}
+.emi-big-sub{font-size:.75rem;color:rgba(255,255,255,.4);margin-top:3px;}
+.breakdown{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px;}
+.bk-item{background:rgba(255,255,255,.08);border-radius:10px;padding:12px;text-align:center;}
+.bk-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.4);margin-bottom:4px;}
+.bk-val{font-size:.92rem;font-weight:800;color:#fff;}
+.bk-val.green{color:#4ade80;}.bk-val.yellow{color:#fbbf24;}.bk-val.red{color:#f87171;}
+.pie-wrap{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.pie-legend{flex:1;}
+.pie-leg-item{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.78rem;}
+.pie-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.amort-toggle{background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.7);padding:8px 16px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;width:100%;margin-bottom:10px;}
+.amort-table{display:none;max-height:240px;overflow-y:auto;}
+.amort-table.show{display:block;}
+.amort-table table{width:100%;border-collapse:collapse;font-size:.72rem;}
+.amort-table th{color:rgba(255,255,255,.4);padding:6px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);position:sticky;top:0;background:#1a3a6e;}
+.amort-table td{color:rgba(255,255,255,.8);padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.05);}
+.emi-actions{display:flex;gap:10px;margin-top:16px;}
+.btn-wa{flex:1;background:#25d366;color:#fff;border:none;border-radius:10px;padding:11px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-book{flex:1;background:#0a6cff;color:#fff;border:none;border-radius:10px;padding:11px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;}
+@media(max-width:700px){.emi-grid{grid-template-columns:1fr;}.breakdown{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <a href="{% url 'plots:sitemap' %}" style="color:#aaa;font-size:.82rem;text-decoration:none;">← Back</a>
+  <div class="page-title" style="margin-top:10px;">🧮 EMI Calculator</div>
+  <div class="page-sub">மாதாந்திர தவணை கணக்கிடுங்கள் · Calculate your monthly installment</div>
+  <div class="emi-grid">
+    <div>
+      <div class="emi-card">
+        <div class="emi-card-title">📐 Loan Details</div>
+        <div class="slider-group"><div class="sl-top"><span class="sl-label">Plot Price (₹)</span><span class="sl-value" id="loanAmtVal">₹20,00,000</span></div><input type="range" id="loanAmt" min="500000" max="10000000" step="50000" value="2000000" oninput="updateSlider(this,'loanAmtVal','₹',true);calcEMI()"><div class="sl-minmax"><span>₹5L</span><span>₹1Cr</span></div></div>
+        <div class="slider-group"><div class="sl-top"><span class="sl-label">Down Payment (%)</span><span class="sl-value" id="downPctVal">20%</span></div><input type="range" id="downPct" min="0" max="50" step="5" value="20" oninput="updateSlider(this,'downPctVal','',false,'%');calcEMI()"><div class="sl-minmax"><span>0%</span><span>50%</span></div></div>
+        <div class="slider-group"><div class="sl-top"><span class="sl-label">Interest Rate (% p.a.)</span><span class="sl-value" id="rateVal">8.5%</span></div><input type="range" id="rate" min="6" max="15" step="0.25" value="8.5" oninput="updateSlider(this,'rateVal','',false,'%');calcEMI()"><div class="sl-minmax"><span>6%</span><span>15%</span></div></div>
+        <div class="slider-group"><div class="sl-top"><span class="sl-label">Loan Tenure (Years)</span><span class="sl-value" id="tenureVal">15 yrs</span></div><input type="range" id="tenure" min="1" max="30" step="1" value="15" oninput="updateSlider(this,'tenureVal','',false,' yrs');calcEMI()"><div class="sl-minmax"><span>1 yr</span><span>30 yrs</span></div></div>
+        {% if plots %}
+        <div style="border-top:2px solid #f0f0f0;padding-top:16px;margin-top:8px;">
+          <div style="font-size:.72rem;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Quick Fill — Select Plot</div>
+          <select onchange="fillFromPlot(this)" style="width:100%;border:1.5px solid #e8e8e0;border-radius:8px;padding:9px 12px;font-size:.83rem;outline:none;font-family:'DM Sans',sans-serif;background:#fafafa;">
+            <option value="">— Choose a plot —</option>
+            {% for proj in projects %}<optgroup label="{{ proj.name }}">{% for p in proj.plots.all %}<option value="{{ p.get_total_price }}">Plot {{ p.plot_number }} – {{ p.area_cent }} cent – ₹{{ p.get_total_price|floatformat:0 }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <div>
+      <div class="result-card">
+        <div class="emi-big"><div class="emi-big-lbl">Monthly EMI</div><div class="emi-big-val" id="emiVal">₹0</div><div class="emi-big-sub" id="emiSub">for 0 months</div></div>
+        <div class="breakdown">
+          <div class="bk-item"><div class="bk-lbl">Loan Amount</div><div class="bk-val green" id="bkLoan">₹0</div></div>
+          <div class="bk-item"><div class="bk-lbl">Total Interest</div><div class="bk-val yellow" id="bkInt">₹0</div></div>
+          <div class="bk-item"><div class="bk-lbl">Total Payment</div><div class="bk-val red" id="bkTotal">₹0</div></div>
+        </div>
+        <div class="pie-wrap">
+          <svg width="90" height="90" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-dasharray="100 0" stroke-dashoffset="25" id="pieP"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="0 100" stroke-dashoffset="25" id="pieI"/></svg>
+          <div class="pie-legend">
+            <div class="pie-leg-item"><span class="pie-dot" style="background:#4ade80;"></span><span style="color:rgba(255,255,255,.7);">Principal: <strong id="lgPrin">—</strong></span></div>
+            <div class="pie-leg-item"><span class="pie-dot" style="background:#fbbf24;"></span><span style="color:rgba(255,255,255,.7);">Interest: <strong id="lgInt">—</strong></span></div>
+            <div class="pie-leg-item"><span class="pie-dot" style="background:#60a5fa;"></span><span style="color:rgba(255,255,255,.7);">Down Pay: <strong id="lgDown">—</strong></span></div>
+          </div>
+        </div>
+        <button class="amort-toggle" onclick="toggleAmort()">📅 View Year-wise Breakdown ▾</button>
+        <div class="amort-table" id="amortTable"><table><thead><tr><th>Year</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody id="amortBody"></tbody></table></div>
+        <div class="emi-actions">
+          <button class="btn-wa" onclick="shareWA()"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Share via WhatsApp</button>
+          <a href="{% url 'plots:sitemap' %}" class="btn-book">🏡 View Plots</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function fmt(n){return'₹'+Math.round(n).toLocaleString('en-IN');}
+function fmtC(n){if(n>=10000000)return(n/10000000).toFixed(2)+'Cr';if(n>=100000)return(n/100000).toFixed(2)+'L';return Math.round(n).toLocaleString('en-IN');}
+function updateSlider(el,valId,prefix,isRupee,suffix=''){const v=parseFloat(el.value);const pct=(v-el.min)/(el.max-el.min)*100;el.style.setProperty('--val',pct+'%');let display=isRupee?'₹'+fmtC(v):prefix+v+suffix;document.getElementById(valId).textContent=display;}
+function calcEMI(){const plotPrice=parseFloat(document.getElementById('loanAmt').value);const downPct=parseFloat(document.getElementById('downPct').value)/100;const rate=parseFloat(document.getElementById('rate').value)/100/12;const months=parseInt(document.getElementById('tenure').value)*12;const downAmt=plotPrice*downPct;const loan=plotPrice-downAmt;let emi=rate===0?loan/months:loan*rate*Math.pow(1+rate,months)/(Math.pow(1+rate,months)-1);const totalPay=emi*months;const totalInt=totalPay-loan;const prinPct=Math.round(loan/(loan+totalInt)*100);const intPct=100-prinPct;document.getElementById('emiVal').textContent=fmt(emi);document.getElementById('emiSub').textContent=`for ${months} months (${months/12} years)`;document.getElementById('bkLoan').textContent=fmt(loan);document.getElementById('bkInt').textContent=fmt(totalInt);document.getElementById('bkTotal').textContent=fmt(totalPay+downAmt);document.getElementById('lgPrin').textContent=prinPct+'%';document.getElementById('lgInt').textContent=intPct+'%';document.getElementById('lgDown').textContent=fmt(downAmt);document.getElementById('pieP').setAttribute('stroke-dasharray',`${prinPct} ${100-prinPct}`);document.getElementById('pieI').setAttribute('stroke-dasharray',`${intPct} ${100-intPct}`);document.getElementById('pieI').setAttribute('stroke-dashoffset',25-prinPct);window._emiData={emi,loan,totalInt,totalPay,downAmt,months,plotPrice};buildAmort(loan,rate,emi,months);}
+function buildAmort(loan,rate,emi,months){let balance=loan;let rows='';const years=months/12;for(let y=1;y<=years;y++){let yp=0,yi=0;for(let m=0;m<12&&balance>0;m++){const ip=balance*rate;const pp=Math.min(emi-ip,balance);yi+=ip;yp+=pp;balance-=pp;}rows+=`<tr><td>Year ${y}</td><td style="color:#4ade80;">₹${Math.round(yp).toLocaleString('en-IN')}</td><td style="color:#fbbf24;">₹${Math.round(yi).toLocaleString('en-IN')}</td><td>₹${Math.max(0,Math.round(balance)).toLocaleString('en-IN')}</td></tr>`;}document.getElementById('amortBody').innerHTML=rows;}
+function toggleAmort(){document.getElementById('amortTable').classList.toggle('show');}
+function fillFromPlot(sel){const price=parseFloat(sel.value);if(!price)return;const slider=document.getElementById('loanAmt');slider.value=Math.min(Math.max(price,slider.min),slider.max);updateSlider(slider,'loanAmtVal','₹',true);calcEMI();}
+function shareWA(){const d=window._emiData;if(!d)return;const msg=`🏡 *Muabra City Developers — EMI Details*\n\nPlot Price: *${fmt(d.plotPrice)}*\nDown Payment: *${fmt(d.downAmt)}*\nLoan Amount: *${fmt(d.loan)}*\nMonthly EMI: *${fmt(d.emi)}*\nTenure: *${d.months/12} years*\nTotal Interest: *${fmt(d.totalInt)}*\n\n📞 Contact: 9490980123\n_Muabra City Developers_`;window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');}
+['loanAmt','downPct','rate','tenure'].forEach(id=>{const el=document.getElementById(id);const pct=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--val',pct+'%');});calcEMI();
+</script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}EMI Schedule - {{ booking.customer_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold text-primary mb-1">💳 EMI Schedule</h4>
+      <p class="text-muted mb-0">{{ booking.customer_name }} | {{ booking.customer_phone }}</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#generateModal">
+      ⚙️ Generate EMI Plan
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="text-muted small">Total Amount</div>
+        <div class="fs-4 fw-bold text-primary">₹{{ booking.total_amount|floatformat:0 }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="text-muted small">Amount Paid</div>
+        <div class="fs-4 fw-bold text-success">₹{{ total_paid|floatformat:0 }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="text-muted small">Pending</div>
+        <div class="fs-4 fw-bold text-warning">₹{{ total_pending|floatformat:0 }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="text-muted small">Completion</div>
+        <div class="fs-4 fw-bold text-info">{{ completion_percent }}%</div>
+        <div class="progress mt-1" style="height:6px;">
+          <div class="progress-bar bg-info" style="width:{{ completion_percent }}%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if overdue_count > 0 %}
+  <div class="alert alert-danger mb-4">
+    ⚠️ <strong>{{ overdue_count }} overdue payment(s)</strong> — Please collect immediately!
+  </div>
+  {% endif %}
+
+  <!-- EMI Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">📋 Payment Schedule</div>
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Due Date</th>
+            <th>Amount</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Mode</th>
+            <th>Receipt</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in schedules %}
+          <tr class="{% if s.status == 'overdue' %}table-danger{% elif s.status == 'paid' %}table-success{% endif %}">
+            <td>{% if s.installment_number == 0 %}DP{% else %}{{ s.installment_number }}{% endif %}</td>
+            <td>{{ s.due_date|date:"d M Y" }}</td>
+            <td>₹{{ s.amount|floatformat:0 }}</td>
+            <td>₹{{ s.paid_amount|floatformat:0 }}</td>
+            <td>₹{{ s.balance|floatformat:0 }}</td>
+            <td>
+              {% if s.status == 'paid' %}
+                <span class="badge bg-success">✅ Paid</span>
+              {% elif s.status == 'overdue' %}
+                <span class="badge bg-danger">⚠️ Overdue</span>
+              {% elif s.status == 'partially_paid' %}
+                <span class="badge bg-warning text-dark">⏳ Partial</span>
+              {% else %}
+                <span class="badge bg-secondary">⏱️ Pending</span>
+              {% endif %}
+            </td>
+            <td>{{ s.payment_mode|default:"-" }}</td>
+            <td>{{ s.receipt_number|default:"-" }}</td>
+            <td>
+              {% if s.status != 'paid' %}
+              <button class="btn btn-sm btn-outline-primary"
+                      onclick="openPayModal({{ s.id }}, {{ s.balance }})">
+                💰 Pay
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" class="text-center py-4 text-muted">
+            No EMI schedule yet. Click "Generate EMI Plan" to create one.
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Generate EMI Modal -->
+<div class="modal fade" id="generateModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">⚙️ Generate EMI Schedule</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Down Payment (₹)</label>
+          <input type="number" id="down_payment" class="form-control" value="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Number of Installments</label>
+          <select id="num_installments" class="form-select">
+            <option value="6">6 months</option>
+            <option value="12" selected>12 months</option>
+            <option value="18">18 months</option>
+            <option value="24">24 months</option>
+            <option value="36">36 months</option>
+            <option value="48">48 months</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Start Date</label>
+          <input type="date" id="start_date" class="form-control">
+        </div>
+        <div id="emi_preview" class="alert alert-info d-none">
+          EMI per month: <strong id="emi_amount">₹0</strong>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="generateEMI()">Generate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Record Payment Modal -->
+<div class="modal fade" id="payModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">💰 Record Payment</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="pay_schedule_id">
+        <div class="mb-3">
+          <label class="form-label">Amount (₹)</label>
+          <input type="number" id="pay_amount" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Payment Mode</label>
+          <select id="pay_mode" class="form-select">
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="cheque">Cheque</option>
+            <option value="dd">DD</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Transaction ID / Ref #</label>
+          <input type="text" id="pay_txn" class="form-control" placeholder="Optional">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Notes</label>
+          <textarea id="pay_notes" class="form-control" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-success" onclick="recordPayment()">✅ Record Payment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Pre-set today's date
+document.getElementById('start_date').value = new Date().toISOString().split('T')[0];
+
+function openPayModal(scheduleId, balance) {
+  document.getElementById('pay_schedule_id').value = scheduleId;
+  document.getElementById('pay_amount').value = balance;
+  new bootstrap.Modal(document.getElementById('payModal')).show();
+}
+
+function generateEMI() {
+  const data = {
+    down_payment: parseFloat(document.getElementById('down_payment').value) || 0,
+    installments: parseInt(document.getElementById('num_installments').value),
+    start_date: document.getElementById('start_date').value,
+  };
+
+  fetch('{% url "generate_emi" booking.id %}', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+    body: JSON.stringify(data)
+  }).then(r => r.json()).then(d => {
+    if (d.success) {
+      alert(d.message);
+      location.reload();
+    }
+  });
+}
+
+function recordPayment() {
+  const sid = document.getElementById('pay_schedule_id').value;
+  const data = {
+    amount: parseFloat(document.getElementById('pay_amount').value),
+    payment_mode: document.getElementById('pay_mode').value,
+    transaction_id: document.getElementById('pay_txn').value,
+    notes: document.getElementById('pay_notes').value,
+  };
+
+  fetch(`/plots/api/payment/${sid}/record/`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+    body: JSON.stringify(data)
+  }).then(r => r.json()).then(d => {
+    if (d.success) {
+      alert(`✅ Payment recorded! Receipt: ${d.receipt}`);
+      location.reload();
+    }
+  });
+}
+
+function getCookie(name) {
+  const v = `; ${document.cookie}`;
+  const parts = v.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}
+</script>
+{% endblock %}

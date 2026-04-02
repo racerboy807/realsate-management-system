@@ -1,0 +1,381 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Dashboard – Muabra Realty</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #2575FC;
+    --primary-dark: #1a5ce8;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #f5f5f5;
+    --grad: linear-gradient(135deg, #0a1628 0%, #1a3a6e 100%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: #1a1a1a; min-height: 100vh; }
+
+  /* NAV */
+  .topnav {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center;
+    height: 56px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .topnav-brand {
+    text-decoration: none; margin-right: auto;
+    display: flex; align-items: center;
+  }
+  .topnav-brand img {
+    height: 36px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .topnav-links { display: flex; align-items: center; gap: 4px; }
+  .topnav-links a {
+    padding: 6px 12px; border-radius: 7px;
+    font-size: 0.82rem; font-weight: 600; color: #555;
+    text-decoration: none; transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .topnav-links a:hover { background: #f3f4f6; color: #111; }
+  .topnav-links a.active { background: #eef2ff; color: var(--primary); }
+
+  /* CARDS */
+  .card {
+    background: #fff; border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-weight: 700; font-size: 0.92rem; color: #111;
+  }
+  .card-header h4 { margin: 0; font-size: 0.92rem; font-weight: 700; }
+  .card-body { padding: 16px 18px; }
+
+  /* STAT BOXES */
+  .stat-box {
+    background: #fff; border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 16px; display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .stat-num { font-size: 1.5rem; font-weight: 900; color: #111; line-height: 1; }
+  .stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 3px; font-weight: 500; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px; border-radius: 8px; font-size: 0.82rem;
+    font-weight: 700; cursor: pointer; text-decoration: none;
+    border: 1.5px solid transparent; transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif; white-space: nowrap;
+  }
+  .btn-primary   { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success   { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .btn-success:hover { background: #15803d; }
+  .btn-warning   { background: #d97706; color: #fff; border-color: #d97706; }
+  .btn-warning:hover { background: #b45309; }
+  .btn-outline   { background: #fff; color: #444; border-color: var(--border); }
+  .btn-outline:hover { border-color: #999; color: #111; }
+  .btn-sm { padding: 5px 12px; font-size: 0.76rem; }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .tbl thead th { padding: 10px 14px; text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); border-bottom: 1px solid var(--border); font-weight: 700; }
+  .tbl tbody td { padding: 11px 14px; border-bottom: 1px solid #f8f8f8; vertical-align: middle; }
+  .tbl tbody tr:last-child td { border-bottom: none; }
+  .tbl tbody tr:hover { background: #fafafa; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  }
+  .badge-active, .badge-confirmed { background: #d1fae5; color: #065f46; }
+  .badge-pending  { background: #fef3c7; color: #92400e; }
+  .badge-cancelled{ background: #fee2e2; color: #991b1b; }
+  .badge-completed{ background: #dbeafe; color: #1d4ed8; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--muted);
+  }
+  .empty-state i { font-size: 2.5rem; opacity: 0.25; display: block; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.85rem; }
+  .empty-state a { color: var(--primary); font-weight: 600; }
+
+  /* PROGRESS BARS */
+  .progress-bar-wrap {
+    display: flex; height: 12px; border-radius: 6px;
+    overflow: hidden; background: #f3f4f6;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr !important; }
+  }
+  @media (max-width: 600px) {
+    .page-wrap { padding: 14px !important; }
+    .stat-grid { grid-template-columns: repeat(2,1fr) !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="{% url 'plots:sitemap' %}" class="topnav-brand">
+    <img src="{% static 'images/muabra_logo.jpeg' %}" alt="Muabra Realty" style="height:50px;width:auto;object-fit:contain;display:block;">
+    
+  </a>
+  <div class="topnav-links">
+    <a href="{% url 'plots:sitemap' %}"><i class="fas fa-map"></i> Projects</a>
+    <a href="{% url 'plots:booking_list' %}"><i class="fas fa-file-contract"></i> Bookings</a>
+    <a href="{% url 'plots:enquiries' %}"><i class="fas fa-comments"></i> Enquiries</a>
+    <a href="{% url 'plots:commission_dashboard' %}"><i class="fas fa-chart-bar"></i> Analytics</a>
+    <a href="/admin/" style="margin-left:4px;"><i class="fas fa-cog"></i></a>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page-wrap" style="padding:24px;max-width:1400px;margin:0 auto;">
+
+  <!-- Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1 style="font-size:1.5rem;font-weight:900;color:var(--primary);">Good day, {{ request.user.first_name|default:request.user.username }} 👋</h1>
+      <p style="color:var(--muted);font-size:0.85rem;margin-top:3px;">Here's your real estate overview for today</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <a href="{% url 'plots:booking_list' %}" class="btn btn-success"><i class="fas fa-plus"></i> New Booking</a>
+      <a href="{% url 'plots:commission_dashboard' %}" class="btn btn-primary"><i class="fas fa-chart-bar"></i> Analytics</a>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stat-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px;">
+    <div class="stat-box">
+      <div class="stat-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fas fa-building"></i></div>
+      <div><div class="stat-num">{{ total_plots }}</div><div class="stat-lbl">Total Plots</div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fas fa-handshake"></i></div>
+      <div><div class="stat-num">{{ sold_plots }}</div><div class="stat-lbl">Sold / Booked</div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon" style="background:#fef3c7;color:#92400e;"><i class="fas fa-rupee-sign"></i></div>
+      <div><div class="stat-num" style="font-size:1.2rem;">₹{{ total_revenue|floatformat:0 }}</div><div class="stat-lbl">Revenue Collected</div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon" style="background:#ede9fe;color:#5b21b6;"><i class="fas fa-percentage"></i></div>
+      <div><div class="stat-num" style="font-size:1.2rem;">₹{{ pending_comm|floatformat:0 }}</div><div class="stat-lbl">Pending Commission</div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon" style="background:#ffedd5;color:#9a3412;"><i class="fas fa-comments"></i></div>
+      <div><div class="stat-num">{{ enquiries }}</div><div class="stat-lbl">New Enquiries</div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon" style="background:#e0f2fe;color:#0369a1;"><i class="fas fa-calendar"></i></div>
+      <div><div class="stat-num">{{ visits }}</div><div class="stat-lbl">Pending Visits</div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon" style="background:#fee2e2;color:#991b1b;"><i class="fas fa-bell"></i></div>
+      <div><div class="stat-num">{{ overdue_rem }}</div><div class="stat-lbl">Overdue Reminders</div></div>
+    </div>
+  </div>
+
+  <!-- Two Column Layout -->
+  <div class="two-col" style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+
+    <!-- LEFT -->
+    <div>
+      <!-- Recent Bookings -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <h4><i class="fas fa-file-contract" style="color:var(--primary);margin-right:8px;"></i>Recent Bookings</h4>
+          <a href="{% url 'plots:booking_list' %}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        {% if bookings %}
+        <div style="overflow-x:auto;">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Booking #</th>
+                <th>Plot</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td style="font-weight:700;color:var(--primary);">{{ b.booking_number }}</td>
+              <td>{{ b.plot.plot_number }} <span style="font-size:0.72rem;color:var(--muted);">· {{ b.plot.project.name }}</span></td>
+              <td>{{ b.customer.get_full_name|default:b.customer.username }}</td>
+              <td style="font-weight:700;">₹{{ b.agreed_price|floatformat:0 }}</td>
+              <td><span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span></td>
+              <td><a href="{% url 'plots:booking_detail' b.id %}" class="btn btn-outline btn-sm">View</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-file-contract"></i>
+          <p>No bookings yet. <a href="{% url 'plots:booking_list' %}">Create one</a></p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Projects Grid -->
+      <div class="card">
+        <div class="card-header">
+          <h4><i class="fas fa-map" style="color:var(--primary);margin-right:8px;"></i>Projects</h4>
+          <a href="/admin/plots/project/add/" class="btn btn-primary btn-sm">+ Add Project</a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:16px;">
+          {% for project in projects %}
+          <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="background:var(--grad);padding:16px;color:#fff;">
+              <div style="font-size:0.7rem;opacity:0.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">{{ project.get_project_type_display }}</div>
+              <div style="font-weight:800;font-size:1rem;">{{ project.name }}</div>
+              <div style="font-size:0.78rem;opacity:0.7;margin-top:3px;"><i class="fas fa-map-marker-alt"></i> {{ project.location }}</div>
+            </div>
+            {% with s=project.get_stats %}
+            <div style="padding:12px;background:#fff;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <span style="font-size:0.72rem;background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:20px;font-weight:700;">✓ {{ s.available }} Avail</span>
+                <span style="font-size:0.72rem;background:#ffedd5;color:#9a3412;padding:2px 8px;border-radius:20px;font-weight:700;">📋 {{ s.booked }} Booked</span>
+                <span style="font-size:0.72rem;background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:20px;font-weight:700;">✕ {{ s.sold }} Sold</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+                <a href="{% url 'plots:sitemap' project.id %}" class="btn btn-outline btn-sm" style="justify-content:center;font-size:0.72rem;">🗺️ Map</a>
+                <a href="{% url 'plots:map_editor' project.id %}" class="btn btn-sm" style="background:#eef2ff;color:var(--primary);border-color:#eef2ff;justify-content:center;font-size:0.72rem;">✏️ Edit Map</a>
+                <a href="{% url 'plots:add_plot' project.id %}" class="btn btn-sm" style="background:#f0fdf4;color:#065f46;border-color:#f0fdf4;justify-content:center;font-size:0.72rem;">+ Plot</a>
+              </div>
+            </div>
+            {% endwith %}
+          </div>
+          {% empty %}
+          <div class="empty-state" style="grid-column:1/-1;">
+            <i class="fas fa-building"></i>
+            <p>No projects yet. <a href="/admin/plots/project/add/">Add via Admin</a></p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-header"><h4>⚡ Quick Actions</h4></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+          <a href="{% url 'plots:booking_list' %}" class="btn btn-success" style="justify-content:center;">
+            <i class="fas fa-plus-circle"></i> Create Booking
+          </a>
+          <a href="{% url 'plots:booking_list' %}" class="btn btn-primary" style="justify-content:center;">
+            <i class="fas fa-list"></i> All Bookings
+          </a>
+          <a href="{% url 'plots:enquiries' %}" class="btn btn-warning" style="justify-content:center;">
+            <i class="fas fa-comments"></i> View Enquiries
+            {% if enquiries > 0 %}<span style="background:#fff;color:#d97706;border-radius:20px;padding:0 7px;font-size:0.72rem;font-weight:900;margin-left:auto;">{{ enquiries }}</span>{% endif %}
+          </a>
+          <a href="{% url 'plots:site_visits_dashboard' %}" class="btn btn-outline" style="justify-content:center;">
+            <i class="fas fa-calendar-check"></i> Site Visits
+            {% if pending_visits.count > 0 %}<span style="background:#2575FC;color:#fff;border-radius:20px;padding:0 7px;font-size:0.72rem;font-weight:900;margin-left:auto;">{{ pending_visits.count }}</span>{% endif %}
+          </a>
+          <a href="{% url 'plots:commission_dashboard' %}" class="btn btn-outline" style="justify-content:center;border-color:#9b59b6;color:#9b59b6;">
+            <i class="fas fa-percentage"></i> Commissions
+          </a>
+          <a href="{% url 'plots:blocks_dashboard' %}" class="btn btn-outline" style="justify-content:center;border-color:#f39c12;color:#f39c12;">
+            <i class="fas fa-lock"></i> Active Blocks
+            {% if active_blocks.count > 0 %}<span style="background:#f39c12;color:#fff;border-radius:20px;padding:0 7px;font-size:0.72rem;font-weight:900;margin-left:auto;">{{ active_blocks.count }}</span>{% endif %}
+          </a>
+          <a href="{% url 'plots:reminders_dashboard' %}" class="btn btn-outline" style="justify-content:center;border-color:#e74c3c;color:#e74c3c;">
+            <i class="fas fa-bell"></i> Reminders
+            {% if overdue_reminders > 0 %}<span style="background:#e74c3c;color:#fff;border-radius:20px;padding:0 7px;font-size:0.72rem;font-weight:900;margin-left:auto;">{{ overdue_reminders }}</span>{% endif %}
+          </a>
+          <a href="/admin/" class="btn btn-outline" style="justify-content:center;">
+            <i class="fas fa-cog"></i> Admin Panel
+          </a>
+          <a href="{% url 'plots:sales_leads' %}" class="btn btn-outline" style="justify-content:center;border-color:#1abc9c;color:#1abc9c;">
+            <i class="fas fa-phone-alt"></i> Sales Leads
+          </a>
+        </div>
+      </div>
+
+      <!-- Inventory Summary -->
+      <div class="card">
+        <div class="card-header"><h4>📊 Inventory Overview</h4></div>
+        <div class="card-body">
+          {% for project in projects %}
+          {% with s=project.get_stats %}
+          {% if s.total > 0 %}
+          <div style="margin-bottom:14px;">
+            <div style="font-size:0.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">{{ project.name }}</div>
+            <div class="progress-bar-wrap">
+              {% if s.available > 0 %}<div style="flex:{{ s.available }};background:#27ae60;" title="Available: {{ s.available }}"></div>{% endif %}
+              {% if s.booked > 0 %}<div style="flex:{{ s.booked }};background:#e67e22;" title="Booked: {{ s.booked }}"></div>{% endif %}
+              {% if s.sold > 0 %}<div style="flex:{{ s.sold }};background:#e74c3c;" title="Sold: {{ s.sold }}"></div>{% endif %}
+              {% if s.reserved > 0 %}<div style="flex:{{ s.reserved }};background:#9b59b6;" title="Reserved: {{ s.reserved }}"></div>{% endif %}
+            </div>
+            <div style="display:flex;gap:8px;margin-top:5px;font-size:0.68rem;color:var(--muted);flex-wrap:wrap;">
+              <span>✓ {{ s.available }} avail</span>
+              <span>● {{ s.booked }} booked</span>
+              <span>✕ {{ s.sold }} sold</span>
+              <span style="margin-left:auto;font-weight:700;color:#111;">{{ s.total }} total</span>
+            </div>
+          </div>
+          {% endif %}
+          {% endwith %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Status Legend -->
+      <div class="card">
+        <div class="card-header"><h4>🎨 Status Legend</h4></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;"><span style="width:14px;height:14px;border-radius:3px;background:#27ae60;flex-shrink:0;"></span>Available – ready to sell</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;"><span style="width:14px;height:14px;border-radius:3px;background:#f39c12;flex-shrink:0;"></span>On Hold – temporarily blocked</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;"><span style="width:14px;height:14px;border-radius:3px;background:#e67e22;flex-shrink:0;"></span>Booked – token received</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;"><span style="width:14px;height:14px;border-radius:3px;background:#e74c3c;flex-shrink:0;"></span>Sold – sale complete</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;"><span style="width:14px;height:14px;border-radius:3px;background:#9b59b6;flex-shrink:0;"></span>Reserved – agent hold</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;"><span style="width:14px;height:14px;border-radius:3px;background:#2980b9;flex-shrink:0;"></span>Registered – deed done</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

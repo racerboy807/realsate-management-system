@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}My Performance{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <div class="mb-4">
+    <h4 class="fw-bold text-primary mb-1">🎯 My Performance</h4>
+    <p class="text-muted mb-0">Monthly targets vs achievements</p>
+  </div>
+
+  <!-- This Month Targets -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="fw-semibold">📋 Bookings</span>
+            <span class="badge bg-primary">{{ target.booking_percent }}%</span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>{{ target.achieved_bookings }} achieved</span>
+            <span>Target: {{ target.target_bookings }}</span>
+          </div>
+          <div class="progress" style="height:10px; border-radius:5px;">
+            <div class="progress-bar bg-primary"
+                 style="width:{% if target.booking_percent > 100 %}100{% else %}{{ target.booking_percent }}{% endif %}%">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="fw-semibold">💰 Revenue</span>
+            <span class="badge bg-success">{{ target.revenue_percent }}%</span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>₹{{ target.achieved_revenue|floatformat:0 }}</span>
+            <span>Target: ₹{{ target.target_revenue|floatformat:0 }}</span>
+          </div>
+          <div class="progress" style="height:10px; border-radius:5px;">
+            <div class="progress-bar bg-success"
+                 style="width:{% if target.revenue_percent > 100 %}100{% else %}{{ target.revenue_percent }}{% endif %}%">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="fw-semibold">📨 Enquiries</span>
+            <span class="badge bg-warning text-dark">
+              {% if target.target_enquiries %}{{ target.achieved_enquiries|floatformat:0 }}%{% else %}0%{% endif %}
+            </span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>{{ target.achieved_enquiries }} received</span>
+            <span>Target: {{ target.target_enquiries }}</span>
+          </div>
+          <div class="progress" style="height:10px; border-radius:5px;">
+            <div class="progress-bar bg-warning"
+                 style="width:{% if target.target_enquiries %}{% widthratio target.achieved_enquiries target.target_enquiries 100 %}{% else %}0{% endif %}%">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-month Bar Chart -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">📊 Last 6 Months Performance</div>
+    <div class="card-body">
+      <canvas id="perfChart" height="80"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const history = {{ history_json|safe }};
+new Chart(document.getElementById('perfChart'), {
+  type: 'bar',
+  data: {
+    labels: history.map(h => h.month),
+    datasets: [
+      {
+        label: 'Bookings',
+        data: history.map(h => h.bookings),
+        backgroundColor: '#2563EB',
+        yAxisID: 'y',
+      },
+      {
+        label: 'Revenue (₹)',
+        data: history.map(h => h.revenue),
+        backgroundColor: '#16A34A',
+        yAxisID: 'y1',
+        type: 'line',
+        tension: 0.4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: { position: 'left', title: { display: true, text: 'Bookings' } },
+      y1: { position: 'right', title: { display: true, text: 'Revenue (₹)' }, grid: { drawOnChartArea: false } }
+    }
+  }
+});
+</script>
+{% endblock %}

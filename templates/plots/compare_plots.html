@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare Plots – Muabra</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{background:#f5f5f0;font-family:'DM Sans',sans-serif;}
+.page-wrap{max-width:1100px;margin:0 auto;padding:28px;}
+.page-title{font-size:1.5rem;font-weight:900;color:#111;margin-bottom:4px;}
+.page-sub{font-size:.82rem;color:#aaa;margin-bottom:24px;}
+.selector-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.plot-selector{background:#fff;border-radius:12px;border:2px solid #e8e8e0;padding:16px;}
+.plot-selector label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#aaa;display:block;margin-bottom:6px;}
+.plot-selector select{width:100%;border:1.5px solid #e8e8e0;border-radius:8px;padding:9px 12px;font-size:.85rem;outline:none;font-family:'DM Sans',sans-serif;background:#fafafa;cursor:pointer;}
+.plot-selector select:focus{border-color:#0a6cff;}
+.btn-compare{width:100%;background:#0a6cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px;}
+.btn-compare:hover{background:#0052cc;}
+.btn-clear{width:100%;background:#f5f5f0;color:#888;border:1px solid #e8e8e0;border-radius:10px;padding:10px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:6px;}
+.compare-wrap{background:#fff;border-radius:16px;border:1px solid #e8e8e0;overflow:hidden;margin-top:28px;}
+.compare-header,.compare-row{display:grid;}
+.ch-label{background:#f8f8f5;padding:16px 20px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#aaa;border-right:1px solid #f0f0f0;display:flex;align-items:center;}
+.ch-plot{padding:20px;border-right:1px solid #f0f0f0;}
+.ch-plot:last-child{border-right:none;}
+.ch-plot .plot-num{font-size:1.2rem;font-weight:900;color:#111;}
+.ch-plot .plot-proj{font-size:.75rem;color:#aaa;margin-top:2px;}
+.ch-plot .plot-price{font-size:1rem;font-weight:800;color:#0a6cff;margin-top:8px;}
+.compare-row{border-bottom:1px solid #f5f5f0;}
+.compare-row:hover{background:#fafaf8;}
+.compare-row:last-child{border-bottom:none;}
+.cr-label{background:#f8f8f5;padding:14px 20px;font-size:.78rem;font-weight:700;color:#555;border-right:1px solid #f0f0f0;display:flex;align-items:center;}
+.cr-value{padding:14px 20px;font-size:.88rem;color:#111;font-weight:600;border-right:1px solid #f0f0f0;display:flex;align-items:center;}
+.cr-value:last-child{border-right:none;}
+.cr-best{background:#f0fdf4;color:#16a34a;}
+.section-divider{background:#f0f0ea;padding:8px 20px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#aaa;border-bottom:1px solid #e8e8e0;display:block;}
+.badge-available{background:#dcfce7;color:#15803d;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-sold{background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-booked{background:#ffedd5;color:#9a3412;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-reserved{background:#ede9fe;color:#5b21b6;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.winner-tag{background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:2px 8px;border-radius:20px;font-size:.65rem;font-weight:700;margin-left:8px;}
+.book-btn{display:inline-block;background:#0a6cff;color:#fff;padding:8px 16px;border-radius:8px;font-size:.78rem;font-weight:700;text-decoration:none;margin-top:8px;}
+.na-text{color:#ccc;font-size:.8rem;}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <a href="{% url 'plots:sitemap' %}" style="color:#aaa;font-size:.82rem;text-decoration:none;">← Back</a>
+  <div class="page-title" style="margin-top:10px;">🔄 Compare Plots</div>
+  <div class="page-sub">Maximum 3 plots compare</div>
+
+  <form method="GET">
+    <div style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <span style="font-size:.78rem;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.5px;">Filter by Project:</span>
+      <button type="button" onclick="filterProject('all')" id="fpAll" style="padding:7px 16px;border-radius:20px;border:2px solid #0a6cff;background:#0a6cff;color:#fff;font-size:.78rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;">All Projects</button>
+      {% for proj in projects %}
+      <button type="button" onclick="filterProject('{{ proj.id }}')" id="fp{{ proj.id }}" style="padding:7px 16px;border-radius:20px;border:2px solid #e8e8e0;background:#fff;color:#555;font-size:.78rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;">{{ proj.name }}</button>
+      {% endfor %}
+    </div>
+    <div class="selector-row">
+      <div class="plot-selector"><label>Plot 1 *</label><select name="p1" required><option value="">— Select Plot —</option>{% for proj in projects %}<optgroup label="{{ proj.name }}" data-projid="{{ proj.id }}">{% for p in proj.plots.all %}<option value="{{ p.id }}" {% if selected_ids.0 == p.id %}selected{% endif %}>Plot {{ p.plot_number }} – {{ p.area_cent }} cent – ₹{{ p.get_total_price|floatformat:0 }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+      <div class="plot-selector"><label>Plot 2 *</label><select name="p2" required><option value="">— Select Plot —</option>{% for proj in projects %}<optgroup label="{{ proj.name }}" data-projid="{{ proj.id }}">{% for p in proj.plots.all %}<option value="{{ p.id }}" {% if selected_ids.1 == p.id %}selected{% endif %}>Plot {{ p.plot_number }} – {{ p.area_cent }} cent – ₹{{ p.get_total_price|floatformat:0 }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+      <div class="plot-selector"><label>Plot 3 (Optional)</label><select name="p3"><option value="">— Optional —</option>{% for proj in projects %}<optgroup label="{{ proj.name }}" data-projid="{{ proj.id }}">{% for p in proj.plots.all %}<option value="{{ p.id }}" {% if selected_ids.2 == p.id %}selected{% endif %}>Plot {{ p.plot_number }} – {{ p.area_cent }} cent – ₹{{ p.get_total_price|floatformat:0 }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+    </div>
+    <div style="display:flex;gap:10px;max-width:400px;">
+      <button type="submit" class="btn-compare">🔄 Compare Now</button>
+      <button type="button" class="btn-clear" onclick="window.location='{% url 'plots:compare_plots' %}'">✕ Clear</button>
+    </div>
+  </form>
+
+  {% if plots %}
+  <style>.compare-header,.compare-row{grid-template-columns:160px {% for p in plots %}1fr {% endfor %};}</style>
+  <div class="compare-wrap">
+    <div class="compare-header" style="border-bottom:2px solid #f0f0f0;">
+      <div class="ch-label">Plot</div>
+      {% for p in plots %}
+      <div class="ch-plot">
+        <div class="plot-num">Plot {{ p.plot_number }}</div>
+        <div class="plot-proj">{{ p.project.name }}</div>
+        <div class="plot-price">₹{{ p.get_total_price|floatformat:0 }}</div>
+        <div style="margin-top:6px;"><span class="status-dot" style="background:{{ p.get_status_color }};"></span><span style="font-size:.75rem;font-weight:700;color:#555;">{{ p.get_status_display }}</span></div>
+        {% if p.status == 'available' %}<a href="{% url 'plots:create_booking' p.id %}" class="book-btn">Book Now →</a>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="section-divider">📐 Measurements</div>
+    <div class="compare-row"><div class="cr-label">📐 Area (Cent)</div>{% for p in plots %}<div class="cr-value {% if p.area_cent == max_area %}cr-best{% endif %}">{{ p.area_cent }} cent{% if p.area_cent == max_area %}<span class="winner-tag">Largest</span>{% endif %}</div>{% endfor %}</div>
+    <div class="compare-row"><div class="cr-label">📏 Sq. Yards</div>{% for p in plots %}<div class="cr-value">{{ p.area }} sq.yd</div>{% endfor %}</div>
+    <div class="compare-row"><div class="cr-label">📦 Dimensions</div>{% for p in plots %}<div class="cr-value">{{ p.dimensions|default:'—' }}</div>{% endfor %}</div>
+    <div class="compare-row"><div class="cr-label">🧭 Facing</div>{% for p in plots %}<div class="cr-value">{{ p.get_facing_display|default:'—' }}</div>{% endfor %}</div>
+    <div class="compare-row"><div class="cr-label">🛣️ Road Width</div>{% for p in plots %}<div class="cr-value">{% if p.road_width %}{{ p.road_width }} ft{% else %}<span class="na-text">—</span>{% endif %}</div>{% endfor %}</div>
+    <div class="section-divider">💰 Pricing</div>
+    <div class="compare-row"><div class="cr-label">💰 Price/Cent</div>{% for p in plots %}<div class="cr-value {% if p.price_per_cent == min_price %}cr-best{% endif %}">₹{{ p.price_per_cent|floatformat:0 }}{% if p.price_per_cent == min_price %}<span class="winner-tag">Best Rate</span>{% endif %}</div>{% endfor %}</div>
+    <div class="compare-row"><div class="cr-label">💵 Total Price</div>{% for p in plots %}<div class="cr-value {% if p.get_total_price == min_total %}cr-best{% endif %}">₹{{ p.get_total_price|floatformat:0 }}{% if p.get_total_price == min_total %}<span class="winner-tag">Lowest</span>{% endif %}</div>{% endfor %}</div>
+    <div class="section-divider">📋 Status & Info</div>
+    <div class="compare-row"><div class="cr-label">🔵 Status</div>{% for p in plots %}<div class="cr-value"><span class="badge-{{ p.status }}">{{ p.get_status_display }}</span></div>{% endfor %}</div>
+    <div class="compare-row"><div class="cr-label">🏗️ Project</div>{% for p in plots %}<div class="cr-value">{{ p.project.name }}</div>{% endfor %}</div>
+    <div class="compare-row"><div class="cr-label">📝 Description</div>{% for p in plots %}<div class="cr-value" style="font-size:.78rem;color:#666;font-weight:400;">{{ p.description|default:'—'|truncatechars:80 }}</div>{% endfor %}</div>
+    <div class="compare-row" style="background:#fafaf8;"><div class="cr-label">🚀 Action</div>{% for p in plots %}<div class="cr-value">{% if p.status == 'available' %}<a href="{% url 'plots:create_booking' p.id %}" class="book-btn">Book Now</a>{% else %}<span class="na-text">Not Available</span>{% endif %}</div>{% endfor %}</div>
+  </div>
+  {% endif %}
+</div>
+<script>
+function filterProject(projId){
+  document.querySelectorAll('[id^="fp"]').forEach(b=>{b.style.background='#fff';b.style.color='#555';b.style.borderColor='#e8e8e0';});
+  const active=document.getElementById('fp'+(projId==='all'?'All':projId));
+  if(active){active.style.background='#0a6cff';active.style.color='#fff';active.style.borderColor='#0a6cff';}
+  document.querySelectorAll('.plot-selector select').forEach(sel=>{
+    Array.from(sel.options).forEach(opt=>{
+      if(opt.value==='')return;
+      const og=opt.closest('optgroup');
+      if(projId==='all'){opt.style.display='';if(og)og.style.display='';}
+      else{const show=og&&og.dataset.projid===projId;opt.style.display=show?'':'none';if(og)og.style.display=show?'':'none';}
+    });
+    const sel2=sel.options[sel.selectedIndex];
+    if(sel2&&sel2.style.display==='none')sel.selectedIndex=0;
+  });
+}
+</script>
+</body>
+</html>

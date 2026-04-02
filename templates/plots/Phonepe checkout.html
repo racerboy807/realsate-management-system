@@ -1,0 +1,197 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pay ₹{{ schedule.balance|floatformat:0 }} | Muabra City Developers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:"Poppins",sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .checkout-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:880px;width:100%;border-radius:24px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,0.4);}
+
+    /* LEFT PANEL */
+    .left-panel{background:linear-gradient(160deg,#5a189a,#9d4edd,#c77dff);padding:40px 36px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:40px;}
+    .brand-logo{width:44px;height:44px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#5a189a;font-size:16px;}
+    .brand-name{font-size:15px;font-weight:700;opacity:.9;}
+    .amount-section{flex:1;display:flex;flex-direction:column;justify-content:center;}
+    .pay-label{font-size:13px;opacity:.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+    .pay-amount{font-size:4rem;font-weight:800;line-height:1;letter-spacing:-2px;}
+    .pay-amount span{font-size:2rem;vertical-align:top;margin-top:8px;display:inline-block;}
+    .booking-info{margin-top:28px;background:rgba(255,255,255,0.15);border-radius:14px;padding:18px;}
+    .bi-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;opacity:.9;}
+    .bi-row:last-child{margin:0;}
+    .bi-label{opacity:.7;}
+    .bi-value{font-weight:600;}
+    .methods-label{font-size:12px;opacity:.6;margin-top:28px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+    .method-pills{display:flex;flex-wrap:wrap;gap:6px;}
+    .pill{background:rgba(255,255,255,0.15);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;}
+
+    /* RIGHT PANEL */
+    .right-panel{background:#fff;padding:40px 36px;display:flex;flex-direction:column;}
+    .right-panel h2{font-size:1.2rem;font-weight:700;color:#1a1a2e;margin-bottom:6px;}
+    .right-panel p{font-size:13px;color:#888;margin-bottom:28px;}
+
+    /* PAY BUTTON */
+    .btn-phonepe{width:100%;background:linear-gradient(135deg,#5a189a,#9d4edd);color:#fff;border:none;padding:18px;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;font-family:"Poppins",sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;margin-bottom:14px;}
+    .btn-phonepe:hover{opacity:.9;transform:translateY(-1px);}
+    .phonepe-badge{background:#5f259f;color:#fff;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;}
+
+    /* PAYMENT METHODS */
+    .pm-section{margin-bottom:20px;}
+    .pm-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;font-weight:600;}
+    .pm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    .pm-item{border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 6px;text-align:center;font-size:10px;color:#666;font-weight:600;cursor:default;}
+    .pm-item .icon{font-size:1.4rem;display:block;margin-bottom:4px;}
+
+    /* EMI SECTION */
+    .emi-section{background:#f4f7ff;border-radius:12px;padding:16px;margin-bottom:20px;}
+    .emi-title{font-size:13px;font-weight:700;color:#273272;margin-bottom:10px;}
+    .emi-row{display:flex;gap:8px;flex-wrap:wrap;}
+    .emi-pill{background:#fff;border:1.5px solid #e5e7eb;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-weight:600;color:#555;transition:all .2s;}
+    .emi-pill:hover,.emi-pill.active{border-color:#5a189a;color:#5a189a;background:#f3e8ff;}
+
+    /* SECURE NOTE */
+    .secure{display:flex;align-items:center;gap:6px;font-size:11px;color:#888;justify-content:center;margin-top:auto;padding-top:16px;}
+
+    @media(max-width:640px){
+      .checkout-wrap{grid-template-columns:1fr;}
+      .left-panel{padding:28px 24px;}
+      .right-panel{padding:28px 24px;}
+      .pay-amount{font-size:3rem;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="checkout-wrap">
+
+  <!-- LEFT: ORDER SUMMARY -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-logo">M</div>
+      <div class="brand-name">Muabra City Developers</div>
+    </div>
+
+    <div class="amount-section">
+      <div class="pay-label">Amount to Pay</div>
+      <div class="pay-amount"><span>₹</span>{{ schedule.balance|floatformat:0 }}</div>
+
+      <div class="booking-info">
+        <div class="bi-row">
+          <span class="bi-label">Customer</span>
+          <span class="bi-value">{{ schedule.booking.customer.get_full_name|default:schedule.booking.customer.username }}</span>
+        </div>
+        <div class="bi-row">
+          <span class="bi-label">Booking No</span>
+          <span class="bi-value">{{ schedule.booking.booking_number }}</span>
+        </div>
+        <div class="bi-row">
+          <span class="bi-label">Plot</span>
+          <span class="bi-value">{{ schedule.booking.plot.plot_number }}</span>
+        </div>
+        <div class="bi-row">
+          <span class="bi-label">Project</span>
+          <span class="bi-value">{{ schedule.booking.plot.project.name }}</span>
+        </div>
+        <div class="bi-row">
+          <span class="bi-label">Total Amount</span>
+          <span class="bi-value">₹{{ schedule.amount|floatformat:0 }}</span>
+        </div>
+        <div class="bi-row">
+          <span class="bi-label">Already Paid</span>
+          <span class="bi-value" style="color:#a0f0b0;">₹{{ schedule.paid_amount|default:0|floatformat:0 }}</span>
+        </div>
+      </div>
+
+      <div class="methods-label">Accepted Methods</div>
+      <div class="method-pills">
+        <span class="pill">📱 UPI</span>
+        <span class="pill">💳 Cards</span>
+        <span class="pill">🏦 Net Banking</span>
+        <span class="pill">📦 EMI</span>
+        <span class="pill">👛 Wallets</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: PAY NOW -->
+  <div class="right-panel">
+    <h2>Complete Your Payment</h2>
+    <p>You'll be redirected to PhonePe's secure payment page</p>
+
+    <!-- PAYMENT METHODS DISPLAY -->
+    <div class="pm-section">
+      <div class="pm-label">Pay Using</div>
+      <div class="pm-grid">
+        <div class="pm-item"><span class="icon">📱</span>UPI</div>
+        <div class="pm-item"><span class="icon">💳</span>Card</div>
+        <div class="pm-item"><span class="icon">🏦</span>Net Banking</div>
+        <div class="pm-item"><span class="icon">👛</span>Wallet</div>
+      </div>
+    </div>
+
+    <!-- EMI OPTIONS -->
+    <div class="emi-section">
+      <div class="emi-title">📦 EMI Options Available</div>
+      <div class="emi-row">
+        <div class="emi-pill active">3 Months</div>
+        <div class="emi-pill">6 Months</div>
+        <div class="emi-pill">9 Months</div>
+        <div class="emi-pill">12 Months</div>
+      </div>
+      <div style="font-size:11px;color:#888;margin-top:8px;">*EMI available on Credit Cards ₹3000+</div>
+    </div>
+
+    <!-- UPI APPS -->
+    <div class="pm-section">
+      <div class="pm-label">Popular UPI Apps</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        {% for app in "PhonePe,GPay,Paytm,BHIM"|split:"," %}
+        <div style="border:1.5px solid #e5e7eb;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:#555;">
+          {% if app == "PhonePe" %}📲{% elif app == "GPay" %}🟡{% elif app == "Paytm" %}💙{% else %}🇮🇳{% endif %} {{ app }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- PAY BUTTON -->
+    <a href="{% url 'plots:phonepe_pay' schedule_id=schedule.id %}" class="btn-phonepe">
+      <span class="phonepe-badge">PhonePe</span>
+      Pay ₹{{ schedule.balance|floatformat:0 }} Securely
+      <i class="fas fa-arrow-right"></i>
+    </a>
+
+    <div style="text-align:center;font-size:12px;color:#888;margin-bottom:16px;">
+      — or use any method on next page —
+    </div>
+
+    <!-- SECURE -->
+    <div class="secure">
+      <i class="fas fa-shield-alt" style="color:#16a34a;"></i>
+      256-bit SSL Encrypted · Secured by PhonePe
+    </div>
+
+    <div style="text-align:center;margin-top:10px;">
+      <a href="{% url 'plots:payment_tracking' %}" style="font-size:12px;color:#888;text-decoration:none;">
+        ← Cancel & Go Back
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// EMI pill toggle
+document.querySelectorAll('.emi-pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.emi-pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Receipt – {{ payment.booking.booking_number }}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f5f5f5;font-family:'DM Sans',sans-serif;}
+.receipt-wrap{max-width:680px;margin:30px auto;padding:0 16px 40px;}
+.receipt{background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.1);overflow:hidden;}
+.receipt-head{background:linear-gradient(135deg,#1a2e5a,#2d5a9e);color:#fff;padding:28px 32px;position:relative;}
+.rh-logo{font-size:1.4rem;font-weight:900;letter-spacing:-.5px;font-family:'DM Serif Display',serif;}
+.rh-logo span{color:#e8b84b;}
+.rh-title{font-size:.8rem;opacity:.6;margin-top:2px;text-transform:uppercase;letter-spacing:1px;}
+.rh-badge{position:absolute;right:28px;top:28px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 16px;text-align:center;}
+.rh-receipt-num{font-size:.65rem;opacity:.6;text-transform:uppercase;}
+.rh-num{font-size:.95rem;font-weight:800;}
+.receipt-body{padding:28px 32px;}
+.section-title{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:12px;margin-top:24px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-bottom:8px;}
+.info-item label{display:block;font-size:.7rem;color:#888;margin-bottom:2px;}
+.info-item span{font-size:.88rem;font-weight:700;color:#1a2e5a;}
+.amount-box{background:linear-gradient(135deg,#f8faf5,#f0f7ec);border:2px solid #27ae60;border-radius:12px;padding:20px 24px;text-align:center;margin:20px 0;}
+.ab-label{font-size:.75rem;color:#888;text-transform:uppercase;letter-spacing:1px;}
+.ab-amount{font-size:2.4rem;font-weight:900;color:#1a2e5a;margin:4px 0;}
+.ab-words{font-size:.78rem;color:#666;font-style:italic;}
+.divider{border:none;border-top:1px dashed #ddd;margin:20px 0;}
+.status-stamp{display:inline-block;padding:8px 20px;border-radius:6px;font-weight:900;font-size:.9rem;text-transform:uppercase;letter-spacing:1px;border:3px solid;}
+.st-confirmed{color:#27ae60;border-color:#27ae60;}
+.st-pending{color:#f39c12;border-color:#f39c12;}
+.footer-note{text-align:center;font-size:.72rem;color:#999;margin-top:20px;line-height:1.7;}
+.print-bar{display:flex;gap:10px;justify-content:center;margin-bottom:20px;}
+.print-btn{padding:10px 24px;border-radius:8px;border:none;font-size:.85rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.pb-print{background:linear-gradient(135deg,#1a2e5a,#2d5a9e);color:#fff;}
+.pb-back{background:#f0f0f0;color:#444;}
+@media print{.print-bar{display:none;}body{background:#fff;}.receipt{box-shadow:none;}}
+</style>
+</head>
+<body>
+
+<div class="receipt-wrap">
+  <div class="print-bar">
+    <button class="print-btn pb-print" onclick="window.print()">🖨️ Print Receipt</button>
+    <a href="{% url 'plots:booking_detail' booking_id=payment.booking.id %}"
+  style="background:#fff;border:2px solid #273272;color:#273272;
+         padding:10px 20px;border-radius:8px;font-size:14px;
+         font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;
+         text-decoration:none;">
+  ← Back to Booking
+</a>
+  </div>
+
+  <div class="receipt">
+    <div class="receipt-head">
+      <div class="rh-logo">MUABRA <span>Citydevelopers</span></div>
+      <div class="rh-title">Official Payment Receipt</div>
+      <div class="rh-badge">
+        <div class="rh-receipt-num">Receipt No.</div>
+        <div class="rh-num">RCT-{{ payment.id|stringformat:"04d" }}</div>
+      </div>
+    </div>
+
+    <div class="receipt-body">
+      <div class="amount-box">
+        <div class="ab-label">Amount Received</div>
+        <div class="ab-amount">₹{{ payment.amount|floatformat:0 }}</div>
+        <div class="ab-words">Rupees ({{ payment.amount|floatformat:0 }})</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;margin-bottom:20px;">
+        <div class="status-stamp st-{{ payment.status }}">{{ payment.get_status_display }}</div>
+      </div>
+
+      <div class="section-title">Booking Details</div>
+      <div class="info-grid">
+        <div class="info-item"><label>Booking Number</label><span>{{ payment.booking.booking_number }}</span></div>
+        <div class="info-item"><label>Booking Date</label><span>{{ payment.booking.booking_date|date:"d M Y" }}</span></div>
+        <div class="info-item"><label>Customer Name</label><span>{{ payment.booking.customer.get_full_name|default:payment.booking.customer.username }}</span></div>
+        <div class="info-item"><label>Plot Number</label><span>Plot {{ payment.booking.plot.plot_number }}</span></div>
+        <div class="info-item"><label>Project</label><span>{{ payment.booking.plot.project.name }}</span></div>
+        <div class="info-item"><label>Plot Area</label><span>{{ payment.booking.plot.area }} sq.yd</span></div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section-title">Payment Details</div>
+      <div class="info-grid">
+        <div class="info-item"><label>Payment Type</label><span>{{ payment.get_payment_type_display }}</span></div>
+        <div class="info-item"><label>Payment Mode</label><span>{{ payment.get_payment_mode_display }}</span></div>
+        <div class="info-item"><label>Payment Date</label><span>{{ payment.payment_date|date:"d M Y" }}</span></div>
+        {% if payment.transaction_ref %}
+        <div class="info-item"><label>Transaction Ref</label><span>{{ payment.transaction_ref }}</span></div>
+        {% endif %}
+      </div>
+
+      <hr class="divider">
+
+      <div class="section-title">Payment Summary</div>
+      <div class="info-grid">
+        <div class="info-item"><label>Total Agreed Price</label><span>₹{{ payment.booking.agreed_price|floatformat:0 }}</span></div>
+        <div class="info-item"><label>Total Paid to Date</label><span>₹{{ payment.booking.total_paid|floatformat:0 }}</span></div>
+        <div class="info-item"><label>This Payment</label><span style="color:#27ae60;">₹{{ payment.amount|floatformat:0 }}</span></div>
+        <div class="info-item"><label>Balance Due</label><span style="color:#e74c3c;">₹{{ payment.booking.balance_due|floatformat:0 }}</span></div>
+      </div>
+
+      {% if payment.notes %}
+      <div style="background:#f8f9fa;border-radius:8px;padding:12px 16px;margin-top:16px;font-size:.8rem;color:#555;">
+        📝 {{ payment.notes }}
+      </div>
+      {% endif %}
+
+      <div class="footer-note">
+        This is a computer-generated receipt and does not require a signature.<br>
+        For queries, contact your agent or Muabra Realty support.<br>
+        Generated on: {% now "d M Y H:i" %}
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

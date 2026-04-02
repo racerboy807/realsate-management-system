@@ -1,0 +1,896 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Booking | Muabra City Developers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #2575fc;
+      --dark: #273272;
+      --red: #ec1c24;
+      --green: #16a34a;
+      --orange: #f59e0b;
+      --purple: #7c3aed;
+      --bg: #f0f4ff;
+      --border: #e2e8f0;
+      --muted: #64748b;
+      --text: #1e293b;
+      --white: #ffffff;
+      --card-shadow: 0 4px 24px rgba(37,117,252,0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Poppins", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* TOPBAR */
+    .topbar { background: var(--red); padding: 6px 24px; display: flex; gap: 20px; align-items: center; }
+    .topbar span { color: #fff; font-size: 12px; }
+
+    /* NAVBAR */
+    .navbar {
+      background: var(--white);
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+      padding: 0 28px;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .navbar-brand img { height: 46px; object-fit: contain; }
+    .nav-links { display: flex; gap: 6px; align-items: center; }
+    .nav-links a {
+      text-decoration: none; padding: 7px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; color: var(--dark);
+      transition: background .2s;
+    }
+    .nav-links a:hover { background: var(--bg); }
+    .nav-links a.active { background: var(--primary); color: #fff; }
+
+    /* PAGE HERO */
+    .page-hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+      padding: 32px 28px;
+      color: #fff;
+    }
+    .page-hero .breadcrumb { font-size: 12px; opacity: .7; margin-bottom: 8px; }
+    .page-hero .breadcrumb a { color: #fff; text-decoration: none; }
+    .page-hero h1 { font-size: 1.7rem; font-weight: 800; }
+    .page-hero p { opacity: .8; font-size: 13px; margin-top: 5px; }
+
+    /* MAIN LAYOUT */
+    .main-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+    .two-col { display: grid; grid-template-columns: 1fr 400px; gap: 24px; align-items: start; }
+
+    /* SECTION CARD */
+    .section-card {
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .section-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-head h3 { font-size: 15px; font-weight: 700; color: var(--dark); }
+    .section-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--bg); display: flex; align-items: center;
+      justify-content: center; font-size: 16px;
+    }
+    .section-body { padding: 24px; }
+
+    /* FORM ELEMENTS */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .fg { display: flex; flex-direction: column; gap: 6px; }
+    .fg label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .fg input, .fg select, .fg textarea {
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: "Poppins", sans-serif;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      background: #fff;
+      color: var(--text);
+    }
+    .fg input:focus, .fg select:focus, .fg textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,117,252,0.1);
+    }
+    .fg textarea { resize: vertical; min-height: 80px; }
+
+    /* PLOT SELECTOR */
+    .plot-info-box {
+      background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+      margin-top: 8px;
+    }
+    .plot-info-box.show { display: block; }
+    .plot-info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pib { text-align: center; }
+    .pib-label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .pib-value { font-size: 14px; font-weight: 700; color: var(--dark); }
+
+    /* PRICE SUMMARY */
+    .price-summary {
+      background: linear-gradient(135deg, var(--dark), var(--primary));
+      border-radius: 14px;
+      padding: 20px;
+      color: #fff;
+      margin-top: 8px;
+    }
+    .ps-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; opacity: .9; }
+    .ps-total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; border-top: 1px solid rgba(255,255,255,.3); padding-top: 12px; margin-top: 4px; }
+
+    /* PAYMENT METHOD CARDS */
+    .pm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .pm-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: #fff;
+    }
+    .pm-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .pm-card.active { border-color: var(--primary); background: #f0f4ff; box-shadow: 0 4px 16px rgba(37,117,252,0.15); }
+    .pm-card.phonepe-card.active { border-color: #7c3aed; background: #f3e8ff; }
+    .pm-icon { font-size: 1.6rem; margin-bottom: 5px; display: block; }
+    .pm-name { font-size: 11px; font-weight: 700; color: var(--dark); }
+
+    /* PHONEPE SECTION */
+    .phonepe-pay-box {
+      background: linear-gradient(135deg, #4c1d95, #7c3aed);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      color: #fff;
+      display: none;
+      margin-top: 12px;
+    }
+    .phonepe-pay-box.show { display: block; }
+    .phonepe-pay-box h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .phonepe-pay-box p { font-size: 12px; opacity: .8; margin-bottom: 14px; }
+    .pp-amount { font-size: 2.2rem; font-weight: 800; margin: 10px 0 16px; }
+    .pp-methods { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .pp-badge { background: rgba(255,255,255,.2); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .btn-pp {
+      width: 100%; background: #fff; color: #7c3aed;
+      border: none; padding: 14px; border-radius: 10px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      font-family: "Poppins", sans-serif;
+      transition: opacity .2s;
+    }
+    .btn-pp:hover { opacity: .9; }
+
+    /* UPI QR SECTION */
+    .upi-box { display: none; margin-top: 12px; text-align: center; }
+    .upi-box.show { display: block; }
+    .qr-wrap { background: #f8faff; border: 1.5px solid var(--border); border-radius: 12px; padding: 20px; display: inline-block; }
+    .qr-wrap img { width: 140px; height: 140px; display: block; margin: 0 auto 10px; }
+    .upi-id { font-size: 14px; font-weight: 700; color: var(--dark); }
+    .btn-copy { background: var(--bg); border: 1.5px solid var(--border); padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 8px; font-family: "Poppins", sans-serif; }
+
+    /* EXTRA FIELDS */
+    .extra-field { display: none; margin-top: 12px; }
+    .extra-field.show { display: block; }
+
+    /* TOKEN SUMMARY */
+    .token-summary {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .ts-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+    .ts-row:last-child { border-top: 2px dashed var(--border); padding-top: 10px; margin-top: 5px; font-weight: 700; }
+
+    /* RIGHT SIDEBAR */
+    .sticky-sidebar { position: sticky; top: 86px; }
+
+    /* ORDER SUMMARY CARD */
+    .order-summary {
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .os-head { background: linear-gradient(135deg, var(--dark), var(--primary)); padding: 20px; color: #fff; }
+    .os-head h3 { font-size: 15px; font-weight: 700; }
+    .os-head p { font-size: 12px; opacity: .7; margin-top: 3px; }
+    .os-body { padding: 20px; }
+    .os-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .os-row:last-of-type { border-bottom: none; }
+    .os-row .label { color: var(--muted); }
+    .os-row .value { font-weight: 700; color: var(--dark); }
+    .os-total {
+      background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .os-total .t-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .os-total .t-value { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+
+    /* SUBMIT BUTTON */
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--dark), var(--primary));
+      color: #fff;
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn-submit:hover { opacity: .95; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* BADGES */
+    .badge-available { background: #dcfce7; color: var(--green); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .badge-booked { background: #fee2e2; color: var(--red); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+
+    /* ALERTS */
+    .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .alert-success { background: #dcfce7; color: var(--green); border: 1px solid #bbf7d0; }
+    .alert-error { background: #fee2e2; color: var(--red); border: 1px solid #fecaca; }
+
+    /* STEPS INDICATOR */
+    .steps { display: flex; gap: 0; margin-bottom: 28px; }
+    .step { flex: 1; text-align: center; position: relative; }
+    .step::after { content: ''; position: absolute; top: 16px; left: 60%; width: 80%; height: 2px; background: var(--border); }
+    .step:last-child::after { display: none; }
+    .step.active::after { background: var(--primary); }
+    .step-circle { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 auto 6px; position: relative; z-index: 1; }
+    .step.active .step-circle { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .step.done .step-circle { background: var(--green); border-color: var(--green); color: #fff; }
+    .step-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .step.active .step-label { color: var(--primary); }
+
+    /* TOAST */
+    .toast { position: fixed; top: 80px; right: 20px; z-index: 9999; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.12); transition: all .3s; }
+    .toast-success { background: #dcfce7; color: var(--green); border: 1px solid #bbf7d0; }
+    .toast-error { background: #fee2e2; color: var(--red); border: 1px solid #fecaca; }
+
+    @media(max-width: 1024px) { .two-col { grid-template-columns: 1fr; } .sticky-sidebar { position: static; } }
+    @media(max-width: 600px) { .form-row { grid-template-columns: 1fr; } .pm-grid { grid-template-columns: repeat(2, 1fr); } .form-row.three { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span><i class="fas fa-phone"></i> +91 9789715193</span>
+  <span><i class="fas fa-envelope"></i> info@muabracitydevelopers.com</span>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="{% url 'plots:agent_dashboard' %}" class="navbar-brand">
+    <img src="{% static 'images/muabra_logo.jpeg' %}" alt="Muabra"/>
+  </a>
+  <div class="nav-links">
+    <a href="{% url 'plots:agent_dashboard' %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{% url 'plots:booking_list' %}"><i class="fas fa-book"></i> Bookings</a>
+    <a href="{% url 'plots:payment_tracking' %}"><i class="fas fa-rupee-sign"></i> Payments</a>
+    <a href="{% url 'accounts:logout' %}" style="color:var(--red);"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="breadcrumb">
+    <a href="{% url 'plots:agent_dashboard' %}">Dashboard</a> › 
+    <a href="{% url 'plots:booking_list' %}">Bookings</a> › 
+    New Booking
+  </div>
+  <h1>📋 Create New Booking</h1>
+  <p>Fill in all details and choose your payment method</p>
+</div>
+
+<div class="main-wrap">
+
+  {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'success' }}">
+      <i class="fas fa-{% if message.tags == 'error' %}times-circle{% else %}check-circle{% endif %}"></i>
+      {{ message }}
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step done">
+      <div class="step-circle"><i class="fas fa-check"></i></div>
+      <div class="step-label">Plot Select</div>
+    </div>
+    <div class="step active">
+      <div class="step-circle">2</div>
+      <div class="step-label">Booking Details</div>
+    </div>
+    <div class="step">
+      <div class="step-circle">3</div>
+      <div class="step-label">Token Payment</div>
+    </div>
+    <div class="step">
+      <div class="step-circle">4</div>
+      <div class="step-label">Confirm</div>
+    </div>
+  </div>
+
+<form method="POST" action="{% url 'plots:create_booking' plot_id=plot.id %}" id="bookingForm">
+    {% csrf_token %}
+
+    <div class="two-col">
+
+      <!-- LEFT COLUMN -->
+      <div>
+
+        <!-- PLOT SELECTION -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-icon">🏗️</div>
+            <h3>Plot Selection</h3>
+          </div>
+          <div class="section-body">
+            <div class="form-row">
+              <div class="fg">
+                <label>Project *</label>
+                <select name="project_id" id="projectSelect" onchange="loadPlots(this.value)" required>
+                  <option value="">— Select Project —</option>
+                  {% for project in projects %}
+                  <option value="{{ project.id }}"
+                    {% if selected_project_id == project.id %}selected{% endif %}>
+                    {{ project.name }} — {{ project.location }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="fg">
+                <label>Plot Number *</label>
+                <select name="plot_id" id="plotSelect" onchange="onPlotSelect(this)" required>
+                  <option value="">— Select Plot —</option>
+                  {% for plot in plots %}
+                  <option value="{{ plot.id }}"
+                    data-price="{{ plot.price }}"
+                    data-area="{{ plot.area }}"
+                    data-facing="{{ plot.facing|default:'' }}"
+                    data-type="{{ plot.plot_type|default:'' }}"
+                    data-status="{{ plot.status }}"
+                    {% if plot.status == 'booked' %}disabled{% endif %}>
+                    Plot {{ plot.plot_number }} — ₹{{ plot.price|floatformat:0 }}
+                    {% if plot.status == 'booked' %}(Booked){% endif %}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <!-- PLOT INFO BOX -->
+            <div class="plot-info-box" id="plotInfoBox">
+              <div class="plot-info-grid">
+                <div class="pib">
+                  <div class="pib-label">Plot Price</div>
+                  <div class="pib-value" id="pibPrice">—</div>
+                </div>
+                <div class="pib">
+                  <div class="pib-label">Area</div>
+                  <div class="pib-value" id="pibArea">—</div>
+                </div>
+                <div class="pib">
+                  <div class="pib-label">Facing</div>
+                  <div class="pib-value" id="pibFacing">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLIENT DETAILS -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-icon">👤</div>
+            <h3>Client Details</h3>
+          </div>
+          <div class="section-body">
+            <div class="form-row">
+              <div class="fg">
+                <label>Customer Name *</label>
+                <input type="text" name="customer_name" placeholder="Full name" required/>
+              </div>
+              <div class="fg">
+                <label>Mobile Number *</label>
+                <input type="tel" name="mobile" placeholder="10-digit mobile" maxlength="10" required/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="fg">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="customer@email.com"/>
+              </div>
+              <div class="fg">
+                <label>Aadhaar / PAN</label>
+                <input type="text" name="id_number" placeholder="ID number"/>
+              </div>
+            </div>
+            <div class="form-row single">
+              <div class="fg">
+                <label>Address</label>
+                <textarea name="address" placeholder="Customer address..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAYMENT DETAILS -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-icon">💰</div>
+            <h3>Payment Details</h3>
+          </div>
+          <div class="section-body">
+            <div class="form-row three">
+              <div class="fg">
+                <label>Agreed Price (₹) *</label>
+                <input type="number" name="agreed_price" id="agreedPrice"
+                  placeholder="Plot price" required
+                  oninput="recalculate()"/>
+              </div>
+              <div class="fg">
+                <label>Discount (₹)</label>
+                <input type="number" name="discount" id="discountAmt"
+                  value="0" min="0"
+                  oninput="recalculate()"/>
+              </div>
+              <div class="fg">
+                <label>Other Charges (₹)</label>
+                <input type="number" name="other_charges" id="otherCharges"
+                  value="0" min="0"
+                  oninput="recalculate()"/>
+              </div>
+            </div>
+
+            <!-- PRICE SUMMARY -->
+            <div class="price-summary">
+              <div class="ps-row">
+                <span>Plot Price</span>
+                <span id="psPlot">₹0</span>
+              </div>
+              <div class="ps-row">
+                <span>Discount</span>
+                <span style="color:#86efac;" id="psDiscount">- ₹0</span>
+              </div>
+              <div class="ps-row">
+                <span>Other Charges</span>
+                <span id="psCharges">+ ₹0</span>
+              </div>
+              <div class="ps-total">
+                <span>Total Payable</span>
+                <span id="psTotal">₹0</span>
+              </div>
+            </div>
+
+            <input type="hidden" name="total_payable" id="totalPayable" value="0"/>
+          </div>
+        </div>
+
+        <!-- INSTALLMENT PLAN -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-icon">📅</div>
+            <h3>Installment Plan <span style="font-size:11px;color:var(--muted);font-weight:400;">(Optional)</span></h3>
+          </div>
+          <div class="section-body">
+            <div class="fg">
+              <label>Select Plan</label>
+              <select name="installment_plan">
+                <option value="">— No Plan (Full Payment) —</option>
+                {% for plan in installment_plans %}
+                <option value="{{ plan.id }}">{{ plan.name }} — {{ plan.months }} months</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOKEN PAYMENT -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-icon">🪙</div>
+            <h3>Token Payment</h3>
+          </div>
+          <div class="section-body">
+
+            <div class="form-row">
+              <div class="fg">
+                <label>Token Amount (₹) *</label>
+                <input type="number" name="token_amount" id="tokenAmount"
+                  value="0" min="0"
+                  oninput="updateTokenSummary(); updatePPAmount();"/>
+              </div>
+              <div class="fg">
+                <label>Payment Date</label>
+                <input type="date" name="payment_date" id="paymentDate"/>
+              </div>
+            </div>
+
+            <!-- PAYMENT METHOD SELECTOR -->
+            <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:10px;">
+              Payment Method *
+            </label>
+
+            <div class="pm-grid">
+              <div class="pm-card active" onclick="selectMethod(this,'cash')">
+                <span class="pm-icon">💵</span>
+                <div class="pm-name">Cash</div>
+              </div>
+              <div class="pm-card" onclick="selectMethod(this,'upi')">
+                <span class="pm-icon">📱</span>
+                <div class="pm-name">UPI / GPay</div>
+              </div>
+              <div class="pm-card phonepe-card" onclick="selectMethod(this,'phonepe')">
+                <span class="pm-icon">🟣</span>
+                <div class="pm-name">PhonePe Online</div>
+              </div>
+              <div class="pm-card" onclick="selectMethod(this,'card')">
+                <span class="pm-icon">💳</span>
+                <div class="pm-name">Card</div>
+              </div>
+              <div class="pm-card" onclick="selectMethod(this,'neft')">
+                <span class="pm-icon">🏦</span>
+                <div class="pm-name">NEFT / RTGS</div>
+              </div>
+              <div class="pm-card" onclick="selectMethod(this,'cheque')">
+                <span class="pm-icon">📝</span>
+                <div class="pm-name">Cheque</div>
+              </div>
+            </div>
+
+            <input type="hidden" name="payment_mode" id="paymentMode" value="cash"/>
+
+            <!-- UPI QR CODE -->
+            <div class="upi-box" id="upiBox">
+              <div class="qr-wrap">
+                <img src="{% static 'images/upi_qr.jpeg' %}" alt="UPI QR Code"
+                  onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=upi://pay?pa=aimsaki-4@oksbi&pn=MuabraCityDevelopers'"/>
+                <div class="upi-id">aimsaki-4@oksbi</div>
+                <button type="button" class="btn-copy" onclick="copyUPI()">
+                  📋 Copy UPI ID
+                </button>
+              </div>
+              <!-- TXN ID for UPI -->
+              <div style="margin-top:14px;">
+                <div class="fg">
+                  <label>UPI Transaction ID *</label>
+                  <input type="text" name="transaction_ref" id="txnInput"
+                    placeholder="Enter UPI transaction ID after payment"/>
+                </div>
+              </div>
+            </div>
+
+            <!-- PHONEPE ONLINE PAYMENT -->
+            <div class="phonepe-pay-box" id="phonePeBox">
+              <h4>🟣 Pay via PhonePe Gateway</h4>
+              <p>Auto-verified • Instant confirmation • Saved to records</p>
+              <div class="pp-amount" id="ppAmountDisplay">₹0</div>
+              <div class="pp-methods">
+                <span class="pp-badge">📱 UPI</span>
+                <span class="pp-badge">💳 Cards</span>
+                <span class="pp-badge">🏦 Net Banking</span>
+                <span class="pp-badge">📦 EMI</span>
+              </div>
+              <div style="font-size:12px;opacity:.7;margin-bottom:14px;">
+                ⚡ Create booking first → then pay via PhonePe
+              </div>
+              <button type="button" class="btn-pp" onclick="submitThenPay()">
+                <i class="fas fa-lock"></i> Create Booking & Pay via PhonePe
+              </button>
+            </div>
+
+            <!-- NEFT/RTGS FIELD -->
+            <div class="extra-field" id="neftField">
+              <div class="fg">
+                <label>NEFT / RTGS Reference Number</label>
+                <input type="text" name="neft_ref" placeholder="Transaction reference number"/>
+              </div>
+            </div>
+
+            <!-- CHEQUE FIELD -->
+            <div class="extra-field" id="chequeField">
+              <div class="form-row">
+                <div class="fg">
+                  <label>Cheque Number</label>
+                  <input type="text" name="cheque_number" placeholder="Cheque No."/>
+                </div>
+                <div class="fg">
+                  <label>Bank Name</label>
+                  <input type="text" name="bank_name" placeholder="Bank name"/>
+                </div>
+              </div>
+            </div>
+
+            <!-- TOKEN SUMMARY -->
+            <div class="token-summary">
+              <div class="ts-row">
+                <span style="color:var(--muted);">Total Payable</span>
+                <span id="tsTotalPayable">₹0</span>
+              </div>
+              <div class="ts-row">
+                <span style="color:var(--muted);">Token Amount</span>
+                <span style="color:var(--green);font-weight:700;" id="tsToken">₹0</span>
+              </div>
+              <div class="ts-row">
+                <span>Balance Remaining</span>
+                <span style="color:var(--red);" id="tsBalance">₹0</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- NOTES -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-icon">📝</div>
+            <h3>Notes</h3>
+          </div>
+          <div class="section-body">
+            <div class="fg">
+              <label>Special Terms / Notes</label>
+              <textarea name="notes" placeholder="Any special terms, conditions, or notes..."></textarea>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT SIDEBAR -->
+      <div class="sticky-sidebar">
+
+        <!-- ORDER SUMMARY -->
+        <div class="order-summary">
+          <div class="os-head">
+            <h3>📊 Booking Summary</h3>
+            <p>Review before confirming</p>
+          </div>
+          <div class="os-body">
+            <div class="os-row">
+              <span class="label">Project</span>
+              <span class="value" id="sumProject">—</span>
+            </div>
+            <div class="os-row">
+              <span class="label">Plot No.</span>
+              <span class="value" id="sumPlot">—</span>
+            </div>
+            <div class="os-row">
+              <span class="label">Area</span>
+              <span class="value" id="sumArea">—</span>
+            </div>
+            <div class="os-row">
+              <span class="label">Plot Price</span>
+              <span class="value" id="sumPrice">—</span>
+            </div>
+            <div class="os-row">
+              <span class="label">Discount</span>
+              <span class="value" style="color:var(--green);" id="sumDiscount">₹0</span>
+            </div>
+            <div class="os-row">
+              <span class="label">Payment Mode</span>
+              <span class="value" id="sumMode">Cash</span>
+            </div>
+            <div class="os-row">
+              <span class="label">Token Paid</span>
+              <span class="value" style="color:var(--green);" id="sumToken">₹0</span>
+            </div>
+            <div class="os-total">
+              <div>
+                <div class="t-label">Total Payable</div>
+                <div style="font-size:12px;color:var(--muted);">Including all charges</div>
+              </div>
+              <div class="t-value" id="sumTotal">₹0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <i class="fas fa-check-circle"></i>
+          <span id="submitBtnText">Create Booking</span>
+        </button>
+
+        <div style="text-align:center;margin-top:12px;">
+          <a href="{% url 'plots:booking_list' %}"
+            style="font-size:13px;color:var(--muted);text-decoration:none;">
+            ← Cancel & Go Back
+          </a>
+        </div>
+
+        <!-- SECURE NOTE -->
+        <div style="text-align:center;margin-top:16px;font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;">
+          <i class="fas fa-shield-alt" style="color:var(--green);"></i>
+          Secure booking system
+        </div>
+
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  // ── INIT ──────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('paymentDate').value = new Date().toISOString().split('T')[0];
+
+    // If plot pre-selected
+    const plotSel = document.getElementById('plotSelect');
+    if (plotSel.value) onPlotSelect(plotSel);
+
+    recalculate();
+  });
+
+  // ── PLOT SELECT ───────────────────────────────────────
+  function loadPlots(projectId) {
+    const projectSel = document.getElementById('projectSelect');
+    const opt = projectSel.options[projectSel.selectedIndex];
+    document.getElementById('sumProject').textContent = opt ? opt.text : '—';
+
+    // Reload page with project filter (or use AJAX if available)
+    if (projectId) {
+      window.location.href = `?project_id=${projectId}`;
+    }
+  }
+
+  function onPlotSelect(sel) {
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt || !opt.value) { hideBox(); return; }
+
+    const price   = parseFloat(opt.dataset.price) || 0;
+    const area    = opt.dataset.area || '—';
+    const facing  = opt.dataset.facing || '—';
+    const plotNum = opt.text.split('—')[0].trim();
+
+    // Fill plot info box
+    document.getElementById('pibPrice').textContent  = '₹' + price.toLocaleString('en-IN');
+    document.getElementById('pibArea').textContent   = area + ' sq.yd';
+    document.getElementById('pibFacing').textContent = facing;
+    document.getElementById('plotInfoBox').classList.add('show');
+
+    // Fill agreed price
+    document.getElementById('agreedPrice').value = price;
+    recalculate();
+
+    // Update sidebar
+    document.getElementById('sumPlot').textContent  = plotNum;
+    document.getElementById('sumArea').textContent  = area + ' sq.yd';
+    document.getElementById('sumPrice').textContent = '₹' + price.toLocaleString('en-IN');
+  }
+
+  function hideBox() { document.getElementById('plotInfoBox').classList.remove('show'); }
+
+  // ── RECALCULATE ───────────────────────────────────────
+  function recalculate() {
+    const price    = parseFloat(document.getElementById('agreedPrice').value)    || 0;
+    const discount = parseFloat(document.getElementById('discountAmt').value)    || 0;
+    const other    = parseFloat(document.getElementById('otherCharges').value)   || 0;
+    const total    = Math.max(0, price - discount + other);
+
+    document.getElementById('psPlot').textContent    = '₹' + price.toLocaleString('en-IN');
+    document.getElementById('psDiscount').textContent = '- ₹' + discount.toLocaleString('en-IN');
+    document.getElementById('psCharges').textContent = '+ ₹' + other.toLocaleString('en-IN');
+    document.getElementById('psTotal').textContent   = '₹' + total.toLocaleString('en-IN');
+    document.getElementById('totalPayable').value    = total;
+    document.getElementById('sumTotal').textContent  = '₹' + total.toLocaleString('en-IN');
+    document.getElementById('sumDiscount').textContent = '₹' + discount.toLocaleString('en-IN');
+    document.getElementById('tsTotalPayable').textContent = '₹' + total.toLocaleString('en-IN');
+
+    updateTokenSummary();
+    updatePPAmount();
+  }
+
+  function updateTokenSummary() {
+    const total = parseFloat(document.getElementById('totalPayable').value) || 0;
+    const token = parseFloat(document.getElementById('tokenAmount').value)  || 0;
+    const bal   = Math.max(0, total - token);
+
+    document.getElementById('tsToken').textContent   = '₹' + token.toLocaleString('en-IN');
+    document.getElementById('tsBalance').textContent = '₹' + bal.toLocaleString('en-IN');
+    document.getElementById('sumToken').textContent  = '₹' + token.toLocaleString('en-IN');
+  }
+
+  function updatePPAmount() {
+    const token = parseFloat(document.getElementById('tokenAmount').value) || 0;
+    document.getElementById('ppAmountDisplay').textContent = '₹' + token.toLocaleString('en-IN');
+  }
+
+  // ── PAYMENT METHOD SELECT ─────────────────────────────
+  function selectMethod(el, method) {
+    document.querySelectorAll('.pm-card').forEach(c => {
+      c.classList.remove('active');
+    });
+    el.classList.add('active');
+    document.getElementById('paymentMode').value = method;
+    document.getElementById('sumMode').textContent = el.querySelector('.pm-name').textContent;
+
+    // Show/hide sections
+    document.getElementById('upiBox').classList.toggle('show',    method === 'upi');
+    document.getElementById('phonePeBox').classList.toggle('show', method === 'phonepe');
+    document.getElementById('neftField').classList.toggle('show',  method === 'neft');
+    document.getElementById('chequeField').classList.toggle('show', method === 'cheque');
+
+    // Change submit button text
+    if (method === 'phonepe') {
+      document.getElementById('submitBtnText').textContent = 'Create & Pay via PhonePe 🟣';
+    } else {
+      document.getElementById('submitBtnText').textContent = 'Create Booking';
+    }
+  }
+
+  // ── COPY UPI ──────────────────────────────────────────
+  function copyUPI() {
+    navigator.clipboard.writeText('aimsaki-4@oksbi');
+    showToast('✅ UPI ID copied!');
+  }
+
+  // ── SUBMIT THEN PAY (PhonePe) ─────────────────────────
+  function submitThenPay() {
+    const token = parseFloat(document.getElementById('tokenAmount').value) || 0;
+    if (token <= 0) {
+      showToast('❌ Enter token amount first!', 'error');
+      return;
+    }
+    document.getElementById('bookingForm').dataset.phonepe = 'true';
+    document.getElementById('bookingForm').submit();
+  }
+
+  // ── FORM SUBMIT ───────────────────────────────────────
+  document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    const btn  = document.getElementById('submitBtn');
+    const text = document.getElementById('submitBtnText');
+    btn.disabled = true;
+    text.textContent = '⏳ Creating booking...';
+  });
+
+  // ── TOAST ─────────────────────────────────────────────
+  function showToast(msg, type='success') {
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(el => el.remove());
+  }, 5000);
+</script>
+</body>
+</html>

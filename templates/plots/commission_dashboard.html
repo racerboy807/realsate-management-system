@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commissions – Muabra City Developers</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#f5f5f5;color:#1a1a1a;}
+.comm-hero{background:linear-gradient(135deg,#0f2b5b 0%,#1a4a9e 100%);padding:32px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.comm-hero h1{color:#fff;font-size:1.6rem;font-weight:900;margin:0;}
+.comm-hero p{color:rgba(255,255,255,.6);margin:4px 0 0;font-size:.85rem;}
+.back-btn{background:rgba(255,255,255,.12);color:#fff;padding:8px 18px;border-radius:10px;text-decoration:none;font-size:.82rem;font-weight:600;border:1px solid rgba(255,255,255,.2);}
+.back-btn:hover{background:rgba(255,255,255,.2);}
+.comm-wrap{max-width:1200px;margin:0 auto;padding:32px 24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:#fff;border-radius:16px;padding:22px 20px;box-shadow:0 4px 20px rgba(0,0,0,.07);border:1px solid #e8edf5;display:flex;align-items:center;gap:16px;}
+.stat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.stat-num{font-size:1.5rem;font-weight:900;color:#0f2b5b;line-height:1;}
+.stat-lbl{font-size:.72rem;color:#999;margin-top:4px;text-transform:uppercase;letter-spacing:.5px;}
+.filter-bar{background:#fff;border-radius:14px;padding:16px 20px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.filter-btn{padding:7px 18px;border-radius:20px;font-size:.82rem;font-weight:600;border:2px solid #e8edf5;background:#fff;color:#555;cursor:pointer;text-decoration:none;transition:all .15s;display:inline-block;}
+.filter-btn:hover,.filter-btn.active{background:#0f2b5b;color:#fff;border-color:#0f2b5b;}
+.filter-btn.pending.active{background:#f39c12;border-color:#f39c12;}
+.filter-btn.approved.active{background:#27ae60;border-color:#27ae60;}
+.filter-btn.paid.active{background:#2980b9;border-color:#2980b9;}
+.table-card{background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.07);overflow:hidden;border:1px solid #e8edf5;}
+.table-card table{width:100%;border-collapse:collapse;}
+.table-card thead tr{background:#f8faff;}
+.table-card thead th{padding:14px 18px;text-align:left;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#888;border-bottom:2px solid #e8edf5;}
+.table-card tbody td{padding:14px 18px;font-size:.85rem;border-bottom:1px solid #f3f4f6;vertical-align:middle;}
+.table-card tbody tr:last-child td{border-bottom:none;}
+.table-card tbody tr:hover td{background:#fafbff;}
+.pill{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.pill-pending{background:#fef3c7;color:#92400e;}
+.pill-approved{background:#d1fae5;color:#065f46;}
+.pill-paid{background:#dbeafe;color:#1e40af;}
+.pill-on_hold{background:#f3f4f6;color:#374151;}
+.action-btn{padding:5px 12px;border-radius:8px;font-size:.75rem;font-weight:700;border:none;cursor:pointer;text-decoration:none;display:inline-block;font-family:'DM Sans',sans-serif;}
+.btn-approve{background:#d1fae5;color:#065f46;}.btn-approve:hover{background:#27ae60;color:#fff;}
+.btn-paid{background:#dbeafe;color:#1e40af;}.btn-paid:hover{background:#2980b9;color:#fff;}
+.empty-box{text-align:center;padding:60px 20px;color:#bbb;}
+.empty-box .ei{font-size:3rem;display:block;margin-bottom:12px;}
+@media(max-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr);}.comm-hero{padding:24px 20px;}}
+</style>
+</head>
+<body>
+<div class="comm-hero">
+  <div><h1>💰 Commission Dashboard</h1><p>Track and manage agent commissions</p></div>
+  <a href="{% url 'plots:agent_dashboard' %}" class="back-btn">← Dashboard</a>
+</div>
+<div class="comm-wrap">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon" style="background:#fef9e7;">💰</div><div><div class="stat-num">₹{{ total_amount|default:"0" }}</div><div class="stat-lbl">Total Earned</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#fef3c7;">⏳</div><div><div class="stat-num">₹{{ pending_amount|default:"0" }}</div><div class="stat-lbl">Pending</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#d1fae5;">✅</div><div><div class="stat-num">₹{{ approved_amount|default:"0" }}</div><div class="stat-lbl">Approved</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#dbeafe;">🏦</div><div><div class="stat-num">₹{{ paid_amount|default:"0" }}</div><div class="stat-lbl">Paid Out</div></div></div>
+  </div>
+  <div class="filter-bar">
+    <span style="font-size:.8rem;font-weight:700;color:#888;margin-right:4px;">Filter:</span>
+    <a href="?status=" class="filter-btn {% if not request.GET.status %}active{% endif %}">All</a>
+    <a href="?status=pending" class="filter-btn pending {% if request.GET.status == 'pending' %}active{% endif %}">⏳ Pending</a>
+    <a href="?status=approved" class="filter-btn approved {% if request.GET.status == 'approved' %}active{% endif %}">✅ Approved</a>
+    <a href="?status=paid" class="filter-btn paid {% if request.GET.status == 'paid' %}active{% endif %}">🏦 Paid</a>
+  </div>
+  <div class="table-card">
+    <table>
+      <thead><tr><th>Booking</th><th>Plot / Project</th><th>Agent</th><th>Amount</th><th>%</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for comm in commissions %}
+      <tr>
+        <td style="font-weight:700;color:#0f2b5b;">{{ comm.booking.booking_number }}</td>
+        <td style="font-size:.82rem;"><div style="font-weight:600;">{{ comm.booking.plot.plot_number|default:"—" }}</div><div style="color:#999;">{{ comm.booking.plot.project.name|default:"—" }}</div></td>
+        <td style="font-weight:600;">{{ comm.agent.get_full_name|default:comm.agent.username }}</td>
+        <td style="font-weight:800;color:#0f2b5b;">₹{{ comm.commission_amount }}</td>
+        <td style="color:#888;">{{ comm.commission_pct }}%</td>
+        <td><span class="pill pill-{{ comm.status }}">{{ comm.get_status_display }}</span></td>
+        <td style="color:#999;font-size:.8rem;">{{ comm.created_at|date:"d M Y" }}</td>
+        <td>{% if request.user.is_superuser %}{% if comm.status == 'pending' %}<form method="post" action="{% url 'plots:update_commission_status' comm.id %}" style="display:inline;">{% csrf_token %}<input type="hidden" name="status" value="approved"><button type="submit" class="action-btn btn-approve">Approve</button></form>{% elif comm.status == 'approved' %}<form method="post" action="{% url 'plots:update_commission_status' comm.id %}" style="display:inline;">{% csrf_token %}<input type="hidden" name="status" value="paid"><button type="submit" class="action-btn btn-paid">Mark Paid</button></form>{% else %}<span style="color:#bbb;font-size:.78rem;">—</span>{% endif %}{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8"><div class="empty-box"><span class="ei">💰</span><p>No commissions found</p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

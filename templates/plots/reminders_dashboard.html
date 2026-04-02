@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Reminders – Muabra</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0f1117;font-family:'DM Sans',sans-serif;color:#fff;min-height:100vh;}
+.page-head{background:linear-gradient(135deg,#1a2e5a,#2d5a9e);padding:24px 32px;display:flex;align-items:center;justify-content:space-between;}
+.page-head h1{font-size:1.4rem;font-weight:800;margin:0;}
+.summary-bar{display:grid;grid-template-columns:repeat(4,1fr);background:#1a1f2e;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb{padding:16px 24px;border-right:1px solid rgba(255,255,255,.06);}
+.sb:last-child{border-right:none;}
+.sb-label{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.4);margin-bottom:4px;}
+.sb-val{font-size:1.4rem;font-weight:900;}
+.content{padding:24px 32px;}
+.reminder-section{background:#1e2235;border-radius:14px;border:1px solid rgba(255,255,255,.08);margin-bottom:20px;overflow:hidden;}
+.rs-head{padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.rs-head h3{margin:0;font-size:.9rem;font-weight:800;color:#fff;}
+.reminder-row{padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.reminder-row:last-child{border-bottom:none;}
+.rr-date{background:rgba(255,255,255,.06);border-radius:8px;padding:8px 12px;text-align:center;min-width:60px;flex-shrink:0;}
+.rr-date .rd-day{font-size:1.1rem;font-weight:900;color:#fff;}
+.rr-date .rd-mon{font-size:.65rem;color:rgba(255,255,255,.5);}
+.rr-info{flex:1;min-width:160px;}
+.rr-title{font-size:.88rem;font-weight:700;color:#fff;}
+.rr-sub{font-size:.73rem;color:rgba(255,255,255,.5);margin-top:2px;}
+.rr-amount{font-size:1rem;font-weight:800;color:#e8b84b;min-width:100px;text-align:right;}
+.done-btn{padding:6px 14px;background:rgba(39,174,96,.2);color:#27ae60;border:1px solid #27ae60;border-radius:6px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.done-btn:hover{background:rgba(39,174,96,.35);}
+.filter-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.flt-btn{padding:7px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.6);font-size:.8rem;cursor:pointer;font-weight:600;text-decoration:none;transition:all .15s;}
+.flt-btn:hover{border-color:rgba(232,184,75,.4);color:#e8b84b;}
+.flt-btn.active{background:#e8b84b;color:#1a2e5a;border-color:#e8b84b;}
+.empty-box{text-align:center;padding:50px;color:rgba(255,255,255,.4);}
+@media(max-width:700px){.summary-bar{grid-template-columns:repeat(2,1fr);}.content{padding:16px;}.page-head{padding:16px 20px;flex-wrap:wrap;gap:10px;}}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <div>
+    <h1>🔔 Payment Reminders</h1>
+    <p style="margin:4px 0 0;opacity:.7;font-size:.83rem;">Track upcoming and overdue payments</p>
+  </div>
+  <a href="{% url 'plots:agent_dashboard' %}" style="color:rgba(255,255,255,.6);text-decoration:none;font-size:.82rem;">← Dashboard</a>
+</div>
+
+<div class="summary-bar">
+  <div class="sb"><div class="sb-label">🔴 Overdue</div><div class="sb-val" style="color:#e74c3c;">{{ overdue.count }}</div></div>
+  <div class="sb"><div class="sb-label">📌 Due Today</div><div class="sb-val" style="color:#f39c12;">{{ due_today.count }}</div></div>
+  <div class="sb"><div class="sb-label">📅 Upcoming</div><div class="sb-val" style="color:#27ae60;">{{ upcoming.count }}</div></div>
+  <div class="sb"><div class="sb-label">Total Active</div><div class="sb-val" style="color:#fff;">{{ reminders.count }}</div></div>
+</div>
+
+<div class="content">
+  <div class="filter-bar">
+    <a href="{% url 'plots:reminders_dashboard' %}" class="flt-btn {% if not status_filter %}active{% endif %}">All Active</a>
+    <a href="?status=done" class="flt-btn {% if status_filter == 'done' %}active{% endif %}">✅ Done</a>
+    <a href="?status=sent" class="flt-btn {% if status_filter == 'sent' %}active{% endif %}">📤 Sent</a>
+  </div>
+
+  {% if overdue and not status_filter %}
+  <div class="reminder-section" style="border-color:rgba(231,76,60,.3);">
+    <div class="rs-head" style="background:rgba(231,76,60,.1);">
+      <span>🔴</span><h3 style="color:#e74c3c;">Overdue ({{ overdue.count }})</h3>
+    </div>
+    {% for r in overdue %}
+    <div class="reminder-row">
+      <div class="rr-date" style="background:rgba(231,76,60,.15);">
+        <div class="rd-day" style="color:#e74c3c;">{{ r.due_date|date:"d" }}</div>
+        <div class="rd-mon">{{ r.due_date|date:"M" }}</div>
+      </div>
+      <div class="rr-info">
+        <div class="rr-title">{{ r.title }}</div>
+        <div class="rr-sub"><a href="{% url 'plots:booking_detail' r.booking.id %}" style="color:#e8b84b;text-decoration:none;">{{ r.booking.booking_number }}</a> · Plot {{ r.booking.plot.plot_number }} · {{ r.booking.customer.get_full_name|default:r.booking.customer.username }}</div>
+        {% if r.notes %}<div style="font-size:.72rem;color:rgba(255,255,255,.35);margin-top:3px;">{{ r.notes }}</div>{% endif %}
+      </div>
+      <div class="rr-amount">{% if r.amount %}₹{{ r.amount|floatformat:0 }}{% else %}—{% endif %}</div>
+      <div><form method="post" action="{% url 'plots:update_reminder_status' r.id %}">{% csrf_token %}<input type="hidden" name="status" value="done"><button type="submit" class="done-btn">✅ Mark Done</button></form></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if due_today and not status_filter %}
+  <div class="reminder-section" style="border-color:rgba(243,156,18,.3);">
+    <div class="rs-head" style="background:rgba(243,156,18,.1);">
+      <span>📌</span><h3 style="color:#f39c12;">Due Today ({{ due_today.count }})</h3>
+    </div>
+    {% for r in due_today %}
+    <div class="reminder-row">
+      <div class="rr-date" style="background:rgba(243,156,18,.15);">
+        <div class="rd-day" style="color:#f39c12;">{{ r.due_date|date:"d" }}</div>
+        <div class="rd-mon">{{ r.due_date|date:"M" }}</div>
+      </div>
+      <div class="rr-info">
+        <div class="rr-title">{{ r.title }}</div>
+        <div class="rr-sub"><a href="{% url 'plots:booking_detail' r.booking.id %}" style="color:#e8b84b;text-decoration:none;">{{ r.booking.booking_number }}</a> · Plot {{ r.booking.plot.plot_number }} · {{ r.booking.customer.get_full_name|default:r.booking.customer.username }}</div>
+        {% if r.notes %}<div style="font-size:.72rem;color:rgba(255,255,255,.35);margin-top:3px;">{{ r.notes }}</div>{% endif %}
+      </div>
+      <div class="rr-amount">{% if r.amount %}₹{{ r.amount|floatformat:0 }}{% else %}—{% endif %}</div>
+      <div><form method="post" action="{% url 'plots:update_reminder_status' r.id %}">{% csrf_token %}<input type="hidden" name="status" value="done"><button type="submit" class="done-btn">✅ Mark Done</button></form></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="reminder-section">
+    <div class="rs-head">
+      <span>📅</span>
+      <h3>{% if status_filter %}{{ status_filter|capfirst }} Reminders{% else %}All Upcoming{% endif %}</h3>
+    </div>
+    {% for r in reminders %}
+    {% if status_filter or r.status == 'pending' and r.due_date > today %}
+    <div class="reminder-row">
+      <div class="rr-date">
+        <div class="rd-day">{{ r.due_date|date:"d" }}</div>
+        <div class="rd-mon">{{ r.due_date|date:"M" }}</div>
+      </div>
+      <div class="rr-info">
+        <div class="rr-title">{{ r.title }}</div>
+        <div class="rr-sub"><a href="{% url 'plots:booking_detail' r.booking.id %}" style="color:#e8b84b;text-decoration:none;">{{ r.booking.booking_number }}</a> · {{ r.booking.customer.get_full_name|default:r.booking.customer.username }}</div>
+        {% if r.notes %}<div style="font-size:.72rem;color:rgba(255,255,255,.35);margin-top:3px;">{{ r.notes }}</div>{% endif %}
+      </div>
+      <div class="rr-amount">{% if r.amount %}₹{{ r.amount|floatformat:0 }}{% else %}—{% endif %}</div>
+      <div>
+        {% if r.status == 'pending' %}
+        <form method="post" action="{% url 'plots:update_reminder_status' r.id %}">{% csrf_token %}<input type="hidden" name="status" value="done"><button type="submit" class="done-btn">✅ Done</button></form>
+        {% else %}
+        <span style="font-size:.72rem;color:rgba(255,255,255,.4);">{{ r.get_status_display }}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% empty %}
+    <div class="empty-box"><div style="font-size:2.5rem;margin-bottom:12px;">🔔</div><p>No reminders found.</p></div>
+    {% endfor %}
+  </div>
+</div>
+
+</body>
+</html>

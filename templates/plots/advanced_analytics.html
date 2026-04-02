@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}Advanced Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold text-primary mb-1">📊 Advanced Analytics</h4>
+      <p class="text-muted mb-0">Deep insights into your sales performance</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'plots:export_bookings' %}" class="btn btn-success btn-sm">
+        ⬇️ Export Bookings
+      </a>
+      <a href="{% url 'plots:export_enquiries' %}" class="btn btn-info btn-sm text-white">
+        ⬇️ Export Enquiries
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm" style="border-left: 4px solid #2563EB !important;">
+        <div class="card-body">
+          <div class="text-muted small">Conversion Rate</div>
+          <div class="fs-2 fw-bold text-primary">{{ conversion_rate }}%</div>
+          <div class="text-muted small">Enquiry → Booking</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm" style="border-left: 4px solid #16A34A !important;">
+        <div class="card-body">
+          <div class="text-muted small">Total Enquiries</div>
+          <div class="fs-2 fw-bold text-success">{{ funnel.total_enquiries }}</div>
+          <div class="text-muted small">All time</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm" style="border-left: 4px solid #D97706 !important;">
+        <div class="card-body">
+          <div class="text-muted small">Site Visits</div>
+          <div class="fs-2 fw-bold text-warning">{{ funnel.site_visits }}</div>
+          <div class="text-muted small">All time</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm" style="border-left: 4px solid #DC2626 !important;">
+        <div class="card-body">
+          <div class="text-muted small">Bookings</div>
+          <div class="fs-2 fw-bold text-danger">{{ funnel.bookings }}</div>
+          <div class="text-muted small">All time</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+
+    <!-- Revenue Chart -->
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold">📈 Monthly Revenue & Bookings</div>
+        <div class="card-body">
+          <canvas id="revenueChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plot Status Pie -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold">🟢 Plot Status</div>
+        <div class="card-body">
+          <canvas id="plotStatusChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sales Funnel -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold">🔻 Sales Funnel</div>
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span>Enquiries</span>
+              <strong>{{ funnel.total_enquiries }}</strong>
+            </div>
+            <div class="progress" style="height:20px; border-radius:4px;">
+              <div class="progress-bar bg-primary" style="width:100%">&nbsp;</div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span>Site Visits</span>
+              <strong>{{ funnel.site_visits }}</strong>
+            </div>
+            {% if funnel.total_enquiries %}
+            <div class="progress" style="height:20px; border-radius:4px;">
+              <div class="progress-bar bg-warning" style="width:{% widthratio funnel.site_visits funnel.total_enquiries 100 %}%">&nbsp;</div>
+            </div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span>Bookings</span>
+              <strong>{{ funnel.bookings }}</strong>
+            </div>
+            {% if funnel.total_enquiries %}
+            <div class="progress" style="height:20px; border-radius:4px;">
+              <div class="progress-bar bg-success" style="width:{% widthratio funnel.bookings funnel.total_enquiries 100 %}%">&nbsp;</div>
+            </div>
+            {% endif %}
+          </div>
+          <div class="text-center mt-3 p-3 bg-light rounded">
+            <div class="text-muted small">Overall Conversion</div>
+            <div class="fs-3 fw-bold text-success">{{ conversion_rate }}%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Projects Table -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold">🏆 Top Projects by Revenue</div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr><th>Project</th><th>Bookings</th><th>Revenue</th></tr>
+            </thead>
+            <tbody>
+              {% for p in top_projects %}
+              <tr>
+                <td>{{ p.name }}</td>
+                <td><span class="badge bg-primary">{{ p.total_bookings|default:0 }}</span></td>
+                <td class="text-success fw-bold">₹{{ p.total_rev|default:0|floatformat:0 }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">No data yet</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const monthsData = {{ months_data_json|safe }};
+const labels = monthsData.map(d => d.month);
+
+// Revenue + Bookings Chart
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'Revenue (₹)',
+        data: monthsData.map(d => d.revenue),
+        backgroundColor: 'rgba(37,99,235,0.2)',
+        borderColor: '#2563EB',
+        borderWidth: 2,
+        yAxisID: 'y',
+        type: 'bar',
+      },
+      {
+        label: 'Bookings',
+        data: monthsData.map(d => d.bookings),
+        backgroundColor: '#16A34A',
+        borderColor: '#16A34A',
+        borderWidth: 2,
+        yAxisID: 'y1',
+        type: 'line',
+        tension: 0.4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: { position: 'left', title: { display: true, text: 'Revenue (₹)' } },
+      y1: { position: 'right', title: { display: true, text: 'Bookings' }, grid: { drawOnChartArea: false } }
+    }
+  }
+});
+
+// Plot Status Pie
+const plotData = {{ plots_status|safe }};
+new Chart(document.getElementById('plotStatusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: plotData.map(d => d.status),
+    datasets: [{
+      data: plotData.map(d => d.count),
+      backgroundColor: ['#16A34A', '#2563EB', '#D97706', '#DC2626', '#9333EA'],
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

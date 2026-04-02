@@ -1,0 +1,472 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sales Leads CRM | Muabra City Developers</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--primary:#2575fc;--red:#ec1c24;--dark:#273272;--green:#16a34a;--text:#333;--muted:#656565;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:"Poppins",sans-serif;background:#f0f4ff;color:var(--text);}
+    .topbar{background:var(--red);padding:7px 20px;}
+    .topbar a{color:#fff;text-decoration:none;font-size:12px;margin-right:16px;}
+    .navbar{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,0.06);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:68px;position:sticky;top:0;z-index:100;}
+    .navbar img{height:48px;}
+    .nav-btns a{text-decoration:none;padding:7px 16px;border-radius:4px;font-size:13px;font-weight:600;margin-left:8px;}
+    .btn-dash{background:var(--dark);color:#fff;}
+    .btn-out{border:2px solid var(--dark);color:var(--dark);}
+    .page-hero{background:linear-gradient(135deg,#16a34a,#0369a1);padding:36px 24px;color:#fff;}
+    .page-hero h1{font-size:1.8rem;font-weight:700;}
+    .page-hero p{opacity:.8;font-size:13px;margin-top:6px;}
+    .container{max-width:1300px;margin:0 auto;padding:28px 20px;}
+    .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:24px;}
+    .kpi-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-align:center;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;text-decoration:none;color:inherit;display:block;}
+    .kpi-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.1);transform:translateY(-2px);}
+    .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+    .kpi-value{font-size:1.8rem;font-weight:700;color:var(--dark);}
+    .filters-bar{background:#fff;border-radius:10px;padding:16px 20px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+    .search-input{flex:1;min-width:200px;padding:9px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;font-family:"Poppins",sans-serif;outline:none;}
+    .search-input:focus{border-color:var(--primary);}
+    .filter-sel{padding:9px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;font-family:"Poppins",sans-serif;outline:none;background:#fff;}
+    .btn-filter{background:var(--primary);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+    .btn-add-lead{background:var(--green);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto;}
+    .table-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.06);overflow:auto;}
+    table{width:100%;border-collapse:collapse;min-width:900px;}
+    th{text-align:left;font-size:11px;color:var(--muted);padding:12px 16px;border-bottom:2px solid #f0f4ff;text-transform:uppercase;background:#fafbff;white-space:nowrap;}
+    td{padding:14px 16px;font-size:13px;border-bottom:1px solid #f5f7ff;vertical-align:middle;}
+    tr:hover td{background:#f9fbff;}
+    .lead-name{font-weight:600;color:var(--dark);font-size:14px;}
+    .call-count{font-size:11px;color:var(--muted);margin-top:2px;}
+    .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;}
+    .badge-new{background:#dbeafe;color:#1d4ed8;}
+    .badge-contacted{background:#ede9fe;color:#7c3aed;}
+    .badge-interested{background:#fef3c7;color:#d97706;}
+    .badge-not_interested{background:#fee2e2;color:#dc2626;}
+    .badge-converted{background:#dcfce7;color:#16a34a;}
+    .badge-follow_up{background:#ffedd5;color:#ea580c;}
+    .source-tag{font-size:11px;background:#f0f4ff;color:var(--primary);padding:2px 8px;border-radius:4px;}
+    .action-btns{display:flex;gap:6px;align-items:center;}
+    .btn-call{background:#25d366;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
+    .btn-wa{background:#128c7e;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
+    .btn-edit{background:var(--primary);color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;}
+    .new-dot{width:8px;height:8px;background:var(--red);border-radius:50%;display:inline-block;margin-right:4px;animation:pulse 1.5s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:12px;padding:28px;width:460px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+    .modal h3{font-size:1.1rem;font-weight:700;margin-bottom:20px;color:var(--dark);}
+    .fg{margin-bottom:14px;}
+    .fg label{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--muted);}
+    .fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;font-family:"Poppins",sans-serif;outline:none;}
+    .fg input:focus,.fg select:focus{border-color:var(--primary);}
+    .modal-btns{display:flex;gap:10px;margin-top:16px;}
+    .btn-save{flex:1;background:var(--primary);color:#fff;border:none;padding:12px;border-radius:8px;font-weight:600;cursor:pointer;}
+    .btn-cancel{background:#f5f5f5;color:var(--text);border:none;padding:12px 20px;border-radius:8px;font-weight:600;cursor:pointer;}
+    .alerts-fixed{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+    .al{padding:12px 18px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,0.12);}
+    .al-success{background:#dcfce7;color:#16a34a;border:1px solid #bbf7d0;}
+    @media(max-width:1024px){.kpi-grid{grid-template-columns:repeat(3,1fr);}}
+    @media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+  </style>
+</head>
+<body>
+
+{% if messages %}
+<div class="alerts-fixed">
+  {% for message in messages %}
+  <div class="al al-success">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="topbar">
+  <a href="tel:+919789715193"><i class="fas fa-phone"></i> +91 9789715193</a>
+</div>
+
+<nav class="navbar">
+  <a href="{% url 'plots:agent_dashboard' %}">
+    <img src="{% static 'images/muabra_logo.jpeg' %}" alt="Logo"/>
+  </a>
+  <div class="nav-btns">
+    <a href="{% url 'plots:agent_dashboard' %}" class="btn-dash"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{% url 'accounts:logout' %}" class="btn-out">Logout</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>📞 Sales Leads CRM</h1>
+  <p>Website visitors & enquiries — Call, track and convert leads into bookings</p>
+</div>
+
+<div class="container">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <a href="?" class="kpi-card" style="border-bottom:3px solid var(--dark);">
+      <div class="kpi-label">Total Leads</div>
+      <div class="kpi-value">{{ counts.total }}</div>
+    </a>
+    <a href="?status=new" class="kpi-card" style="border-bottom:3px solid #2575fc;">
+      <div class="kpi-label">🔴 New</div>
+      <div class="kpi-value">{{ counts.new }}</div>
+    </a>
+    <a href="?status=contacted" class="kpi-card" style="border-bottom:3px solid #7c3aed;">
+      <div class="kpi-label">📞 Contacted</div>
+      <div class="kpi-value">{{ counts.contacted }}</div>
+    </a>
+    <a href="?status=interested" class="kpi-card" style="border-bottom:3px solid #f59e0b;">
+      <div class="kpi-label">🔥 Interested</div>
+      <div class="kpi-value">{{ counts.interested }}</div>
+    </a>
+    <a href="?status=converted" class="kpi-card" style="border-bottom:3px solid #16a34a;">
+      <div class="kpi-label">✅ Converted</div>
+      <div class="kpi-value">{{ counts.converted }}</div>
+    </a>
+    <a href="?status=follow_up" class="kpi-card" style="border-bottom:3px solid #ea580c;">
+      <div class="kpi-label">📅 Follow Up</div>
+      <div class="kpi-value">{{ counts.follow_up }}</div>
+    </a>
+  </div>
+
+  <!-- FILTERS -->
+  <form method="GET" class="filters-bar">
+    <input type="text" name="q" class="search-input" placeholder="🔍 Search name or phone..." value="{{ search }}">
+    <select name="status" class="filter-sel">
+      <option value="">All Status</option>
+      {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="source" class="filter-sel">
+      <option value="">All Sources</option>
+      {% for val, label in source_choices %}
+      <option value="{{ val }}" {% if source_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Filter</button>
+    <button type="button" class="btn-add-lead" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Lead</button>
+  </form>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Lead</th>
+          <th>Phone</th>
+          <th>Project Interest</th>
+          <th>Message</th>
+          <th>Source</th>
+          <th>Status</th>
+          <th>Follow Up</th>
+          <th>Assigned</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in leads %}
+        <tr>
+          <td>
+            {% if lead.status == 'new' %}<span class="new-dot"></span>{% endif %}
+            <div class="lead-name">{{ lead.name }}</div>
+            {% if lead.email %}<div style="font-size:12px;color:var(--muted);">{{ lead.email }}</div>{% endif %}
+            <div class="call-count">📞 Called {{ lead.called_count }}x{% if lead.last_called %} · {{ lead.last_called|date:"d M" }}{% endif %}</div>
+          </td>
+          <td><strong>{{ lead.phone }}</strong></td>
+          <td>
+            {% if lead.project_interest %}{{ lead.project_interest.name }}
+            {% elif lead.project_interest_text %}{{ lead.project_interest_text }}
+            {% else %}<span style="color:var(--muted);">—</span>{% endif %}
+          </td>
+          <td style="max-width:160px;">
+            <div style="font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;" title="{{ lead.message }}">
+              {{ lead.message|default:"—"|truncatechars:50 }}
+            </div>
+            {% if lead.call_notes %}
+            <div style="font-size:11px;color:#7c3aed;margin-top:3px;"><i class="fas fa-sticky-note"></i> {{ lead.call_notes|truncatechars:40 }}</div>
+            {% endif %}
+          </td>
+          <td><span class="source-tag">{{ lead.get_source_display }}</span></td>
+          <td>
+            <select class="filter-sel" style="padding:4px 8px;font-size:12px;" onchange="updateStatus({{ lead.id }}, this.value)">
+              {% for val, label in status_choices %}
+              <option value="{{ val }}" {% if lead.status == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td>
+            {% if lead.follow_up_date %}
+            <span style="font-size:12px;{% if lead.follow_up_date < today %}color:#dc2626;font-weight:600;{% else %}color:var(--muted);{% endif %}">
+              {{ lead.follow_up_date|date:"d M Y" }}
+            </span>
+            {% else %}<span style="color:var(--muted);font-size:12px;">—</span>{% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--muted);">
+            {% if lead.assigned_to %}{{ lead.assigned_to.get_full_name|default:lead.assigned_to.username }}{% else %}—{% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--muted);white-space:nowrap;">
+            {{ lead.created_at|date:"d M Y" }}<br>
+            <span style="font-size:11px;">{{ lead.created_at|time:"h:i A" }}</span>
+          </td>
+          <td>
+            <div class="action-btns">
+              <a href="tel:{{ lead.phone }}" class="btn-call" onclick="markCalled({{ lead.id }})">
+                <i class="fas fa-phone"></i>
+              </a>
+              <a href="https://wa.me/91{{ lead.phone }}?text=Hello%20{{ lead.name }}%2C%20I'm%20calling%20from%20Muabra%20City%20Developers%20regarding%20your%20plot%20enquiry." target="_blank" class="btn-wa">
+                <i class="fab fa-whatsapp"></i>
+              </a>
+              <button class="btn-edit" onclick="openEditModal({{ lead.id }},'{{ lead.status }}','{{ lead.call_notes|escapejs }}','{{ lead.follow_up_date|default:'' }}','{{ lead.assigned_to_id|default:'' }}')">
+                <i class="fas fa-edit"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="10" style="text-align:center;padding:60px;color:var(--muted);">
+            <i class="fas fa-users" style="font-size:3rem;display:block;margin-bottom:16px;opacity:.3;"></i>
+            <strong>No leads yet</strong><br>
+            <span style="font-size:13px;margin-top:6px;display:block;">Website visitors will appear here when they submit the contact form.</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Update Lead</h3>
+    <input type="hidden" id="edit_lead_id">
+    <div class="fg">
+      <label>Status</label>
+      <select id="edit_status">
+        {% for val, label in status_choices %}
+        <option value="{{ val }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="fg">
+      <label>Call Notes</label>
+      <textarea id="edit_notes" rows="3" placeholder="Notes from the call..."></textarea>
+    </div>
+    <div class="fg">
+      <label>Follow Up Date</label>
+      <input type="date" id="edit_followup">
+    </div>
+    <div class="fg">
+      <label>Assign To Agent</label>
+      <select id="edit_agent">
+        <option value="">— Not assigned —</option>
+        {% for agent in agents %}
+        <option value="{{ agent.id }}">{{ agent.get_full_name|default:agent.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-save" onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LEAD MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>➕ Add Lead Manually</h3>
+    <form method="POST" action="{% url 'plots:add_lead' %}">
+      {% csrf_token %}
+      <div class="fg">
+        <label>Name *</label>
+        <input type="text" name="name" placeholder="Customer name" required>
+      </div>
+      <div class="fg">
+        <label>Phone *</label>
+        <input type="tel" name="phone" placeholder="+91 XXXXX XXXXX" required>
+      </div>
+      <div class="fg">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Optional">
+      </div>
+      <div class="fg">
+        <label>Source</label>
+        <select name="source">
+          {% for val, label in source_choices %}
+          <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="fg">
+        <label>Message / Notes</label>
+        <textarea name="message" rows="2" placeholder="What are they looking for?"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" onclick="closeAddModal()">Cancel</button>
+        <button type="submit" class="btn-save">✅ Add Lead</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function getCookie(name) {
+  let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+  return v ? v[2] : null;
+}
+
+function updateStatus(leadId, status) {
+  fetch(`/plots/agent/leads/${leadId}/update/`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+    body: JSON.stringify({status})
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) showToast('✅ Status updated: ' + d.status);
+    else showToast('❌ Failed: ' + (d.error || 'Unknown'), 'error');
+  })
+  .catch(() => showToast('❌ Network error', 'error'));
+}
+
+function markCalled(leadId) {
+  fetch(`/plots/agent/leads/${leadId}/called/`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+    body: '{}'
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) showToast('📞 Called ' + d.called_count + 'x — ' + d.status);
+  })
+  .catch(() => {});
+}
+
+function openEditModal(id, status, notes, followup, agentId) {
+  document.getElementById('edit_lead_id').value  = id;
+  document.getElementById('edit_status').value   = status;
+  document.getElementById('edit_notes').value    = notes;
+  document.getElementById('edit_followup').value = followup;
+  document.getElementById('edit_agent').value    = agentId || '';
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+}
+
+// ── FIXED saveEdit with loading + error handling ─────────
+function saveEdit() {
+  const id        = document.getElementById('edit_lead_id').value;
+  const status    = document.getElementById('edit_status').value;
+  const notes     = document.getElementById('edit_notes').value;
+  const followup  = document.getElementById('edit_followup').value;
+  const agentId   = document.getElementById('edit_agent').value;
+
+  // Loading state
+  const btn = document.querySelector('#editModal .btn-save');
+  const orig = btn.textContent;
+  btn.textContent = '⏳ Saving...';
+  btn.disabled    = true;
+
+  fetch(`/plots/agent/leads/${id}/update/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type':     'application/json',
+      'X-CSRFToken':      getCookie('csrftoken'),
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+    body: JSON.stringify({
+      status:         status,
+      call_notes:     notes,
+      follow_up_date: followup || '',
+      assigned_to:    agentId  || '',
+    })
+  })
+  .then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(d => {
+    if (d.success) {
+      closeEditModal();
+      showToast('✅ Lead updated successfully!');
+      setTimeout(() => location.reload(), 800);
+    } else {
+      showToast('❌ Error: ' + (d.error || 'Save failed'), 'error');
+    }
+  })
+  .catch(err => {
+    // AJAX failed → fallback to normal form POST
+    showToast('⏳ Saving via form...', 'info');
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `/plots/agent/leads/${id}/update/`;
+    [
+      ['csrfmiddlewaretoken', getCookie('csrftoken')],
+      ['status',              status],
+      ['call_notes',          notes],
+      ['follow_up_date',      followup],
+      ['assigned_to',         agentId],
+    ].forEach(([k, v]) => {
+      const inp  = document.createElement('input');
+      inp.type   = 'hidden';
+      inp.name   = k;
+      inp.value  = v || '';
+      form.appendChild(inp);
+    });
+    document.body.appendChild(form);
+    form.submit();
+  })
+  .finally(() => {
+    btn.textContent = orig;
+    btn.disabled    = false;
+  });
+}
+
+function openAddModal()  { document.getElementById('addModal').classList.add('open'); }
+function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+
+// Close modals on outside click
+['editModal','addModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+function showToast(msg, type = 'success') {
+  const colors = {
+    success: {bg:'#dcfce7', color:'#16a34a'},
+    error:   {bg:'#fee2e2', color:'#dc2626'},
+    info:    {bg:'#dbeafe', color:'#1d4ed8'},
+  };
+  const c = colors[type] || colors.success;
+  const d = document.createElement('div');
+  d.style.cssText = `
+    position:fixed;top:80px;right:20px;z-index:9999;
+    padding:12px 18px;border-radius:8px;
+    background:${c.bg};color:${c.color};
+    font-weight:600;font-size:14px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.12);
+    font-family:'Poppins',sans-serif;
+    transition:opacity .3s;
+  `;
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 3000);
+}
+
+setTimeout(() => {
+  document.querySelectorAll('.al').forEach(el => el.remove());
+}, 4000);
+</script>
+
+</body>
+</html>

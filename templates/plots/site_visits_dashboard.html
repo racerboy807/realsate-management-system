@@ -1,0 +1,319 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Site Visits | Muabra City Developers</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--primary:#2575fc;--red:#ec1c24;--dark:#273272;--green:#16a34a;--text:#333;--muted:#656565;--border:#e5e7eb;--bg:#f4f7ff;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:"Poppins",sans-serif;background:var(--bg);color:var(--text);}
+
+    /* TOPBAR */
+    .topbar{background:var(--red);padding:7px 20px;}
+    .topbar a{color:#fff;text-decoration:none;font-size:12px;margin-right:16px;}
+
+    /* NAVBAR */
+    .navbar{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,0.06);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:68px;position:sticky;top:0;z-index:100;}
+    .navbar img{height:48px;}
+    .nav-btns a{text-decoration:none;padding:7px 16px;border-radius:4px;font-size:13px;font-weight:600;margin-left:8px;}
+    .btn-dash{background:var(--dark);color:#fff;}
+    .btn-out{border:2px solid var(--dark);color:var(--dark);}
+
+    /* ALERTS */
+    .alerts-fixed{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+    .al{padding:12px 18px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.12);}
+    .al-success{background:#dcfce7;color:#16a34a;border:1px solid #bbf7d0;}
+    .al-error{background:#fee2e2;color:#dc2626;border:1px solid #fecaca;}
+
+    /* PAGE HERO */
+    .page-hero{background:linear-gradient(135deg,var(--dark),var(--primary));padding:36px 24px;color:#fff;}
+    .page-hero h1{font-size:1.8rem;font-weight:700;}
+    .page-hero p{opacity:.8;font-size:13px;margin-top:6px;}
+
+    /* CONTAINER */
+    .container{max-width:1200px;margin:0 auto;padding:28px 20px;}
+
+    /* KPI */
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .kpi-card{background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border-left:4px solid var(--primary);}
+    .kpi-card.orange{border-left-color:#f59e0b;}
+    .kpi-card.green{border-left-color:var(--green);}
+    .kpi-card.red{border-left-color:var(--red);}
+    .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+    .kpi-value{font-size:2rem;font-weight:700;color:var(--dark);}
+
+    /* FILTERS */
+    .filters-bar{background:#fff;border-radius:10px;padding:14px 20px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+    .filter-sel{padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:"Poppins",sans-serif;outline:none;background:#fff;}
+    .filter-sel:focus{border-color:var(--primary);}
+    .btn-filter{background:var(--primary);color:#fff;border:none;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+    .btn-reset{background:#f5f5f5;color:var(--text);border:none;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;text-decoration:none;}
+
+    /* TABLE */
+    .table-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.06);overflow:auto;}
+    table{width:100%;border-collapse:collapse;min-width:800px;}
+    th{text-align:left;font-size:11px;color:var(--muted);padding:12px 18px;border-bottom:2px solid #f0f4ff;text-transform:uppercase;background:#fafbff;white-space:nowrap;}
+    td{padding:14px 18px;font-size:13px;border-bottom:1px solid #f5f7ff;vertical-align:middle;}
+    tr:hover td{background:#f9fbff;}
+
+    /* BADGES */
+    .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;}
+    .badge-pending{background:#fef3c7;color:#d97706;}
+    .badge-confirmed{background:#dbeafe;color:#1d4ed8;}
+    .badge-completed{background:#dcfce7;color:#16a34a;}
+    .badge-cancelled{background:#fee2e2;color:#dc2626;}
+
+    /* NEW DOT */
+    .new-dot{width:8px;height:8px;background:var(--red);border-radius:50%;display:inline-block;margin-right:6px;animation:pulse 1.5s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+    /* ACTION BUTTONS */
+    .action-btns{display:flex;gap:6px;flex-wrap:wrap;}
+    .btn-sm{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;border:none;cursor:pointer;text-decoration:none;display:inline-block;}
+    .btn-confirm{background:#dbeafe;color:#1d4ed8;}
+    .btn-complete{background:#dcfce7;color:#16a34a;}
+    .btn-cancel{background:#fee2e2;color:#dc2626;}
+    .btn-call{background:#25d366;color:#fff;}
+    .btn-wa{background:#128c7e;color:#fff;}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:14px;padding:28px;width:440px;max-width:95vw;}
+    .modal h3{font-size:1.1rem;font-weight:700;margin-bottom:20px;color:var(--dark);}
+    .fg{margin-bottom:14px;}
+    .fg label{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--muted);}
+    .fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:"Poppins",sans-serif;outline:none;}
+    .fg input:focus,.fg select:focus{border-color:var(--primary);}
+    .modal-btns{display:flex;gap:10px;margin-top:16px;}
+    .btn-save{flex:1;background:var(--primary);color:#fff;border:none;padding:12px;border-radius:8px;font-weight:700;cursor:pointer;}
+    .btn-cancel-m{background:#f5f5f5;color:var(--text);border:none;padding:12px 20px;border-radius:8px;font-weight:600;cursor:pointer;}
+
+    /* EMPTY */
+    .empty{text-align:center;padding:60px;color:var(--muted);}
+    .empty i{font-size:3.5rem;display:block;margin-bottom:16px;opacity:.25;}
+
+    @media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:500px){.kpi-grid{grid-template-columns:1fr;}}
+  
+  .mob-menu-btn{display:none;background:none;border:1px solid #e5e7eb;border-radius:6px;padding:5px 9px;font-size:1rem;cursor:pointer;color:#555;margin-right:8px;}
+  .mob-menu-btn:hover{background:#f3f4f6;}
+  .mob-nav-panel{display:none;position:fixed;top:0;left:0;height:100vh;width:72vw;max-width:280px;background:#fff;z-index:1000;box-shadow:4px 0 24px rgba(0,0,0,.15);padding:20px 14px;overflow-y:auto;transform:translateX(-100%);transition:transform .26s ease;}
+  .mob-nav-panel.open{display:block;transform:translateX(0);}
+  .mob-nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;}
+  .mob-nav-overlay.active{display:block;}
+  .mob-nav-panel a{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:8px;text-decoration:none;font-size:.88rem;font-weight:600;color:#374151;margin-bottom:3px;}
+  .mob-nav-panel a:hover{background:#f3f4f6;}
+  @media(min-width:769px){.mob-menu-btn,.mob-nav-panel,.mob-nav-overlay{display:none!important;}}
+
+</style>
+<link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+{% if messages %}
+<div class="alerts-fixed">
+  {% for message in messages %}
+  <div class="al al-{{ message.tags|default:'success' }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="tel:+919789715193"><i class="fas fa-phone"></i> +91 9789715193</a>
+  <a href="mailto:info@muabracitydevelopers.com"><i class="fas fa-envelope"></i> info@muabracitydevelopers.com</a>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="{% url 'plots:agent_dashboard' %}">
+    <img src="{% static 'images/muabra_logo.jpeg' %}" alt="Muabra"/>
+  </a>
+  <div class="nav-btns">
+    <a href="{% url 'plots:agent_dashboard' %}" class="btn-dash"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{% url 'accounts:logout' %}" class="btn-out">Logout</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <h1>📍 Site Visits</h1>
+  <p>All scheduled site visits — Confirm, complete and manage customer visits</p>
+</div>
+
+<div class="container">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Visits</div>
+      <div class="kpi-value">{{ visits.count }}</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">⏳ Pending</div>
+      <div class="kpi-value">{{ pending_count }}</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">✅ Completed</div>
+      <div class="kpi-value">{{ completed_count }}</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">❌ Cancelled</div>
+      <div class="kpi-value">{{ cancelled_count }}</div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <form method="GET" class="filters-bar">
+    <select name="status" class="filter-sel">
+      <option value="">All Status</option>
+      <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>⏳ Pending</option>
+      <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>✅ Confirmed</option>
+      <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>🏁 Completed</option>
+      <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>❌ Cancelled</option>
+    </select>
+    <select name="project" class="filter-sel">
+      <option value="">All Projects</option>
+      {% for p in projects %}
+      <option value="{{ p.id }}" {% if project_filter == p.id|stringformat:'s' %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Filter</button>
+    <a href="{% url 'plots:site_visits_dashboard' %}" class="btn-reset">Reset</a>
+  </form>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Project</th>
+          <th>Visit Date</th>
+          <th>Visit Time</th>
+          <th>Notes</th>
+          <th>Status</th>
+          <th>Booked On</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in visits %}
+        <tr>
+          <td style="color:var(--muted);">{{ forloop.counter }}</td>
+          <td>
+            {% if v.status == 'pending' %}<span class="new-dot"></span>{% endif %}
+            <strong>{{ v.name }}</strong>
+            {% if v.email %}<div style="font-size:11px;color:var(--muted);">{{ v.email }}</div>{% endif %}
+          </td>
+          <td><strong>{{ v.phone }}</strong></td>
+          <td>
+            <div style="font-weight:600;color:var(--dark);">{{ v.project.name }}</div>
+            <div style="font-size:11px;color:var(--muted);">{{ v.project.location }}</div>
+          </td>
+          <td>
+            <strong>{{ v.visit_date|date:"d M Y" }}</strong>
+            <div style="font-size:11px;color:{% if v.visit_date < today %}var(--red){% else %}var(--muted){% endif %};">
+              {% if v.visit_date < today %}Overdue{% else %}Upcoming{% endif %}
+            </div>
+          </td>
+          <td>{{ v.visit_time|time:"h:i A" }}</td>
+          <td style="max-width:160px;font-size:12px;color:var(--muted);">
+            {{ v.notes|default:"—"|truncatechars:50 }}
+          </td>
+          <td><span class="badge badge-{{ v.status }}">{{ v.get_status_display }}</span></td>
+          <td style="font-size:12px;color:var(--muted);">{{ v.created_at|date:"d M Y" }}</td>
+          <td>
+            <div class="action-btns">
+              <a href="tel:{{ v.phone }}" class="btn-sm btn-call"><i class="fas fa-phone"></i></a>
+              <a href="https://wa.me/91{{ v.phone }}?text=Hello%20{{ v.name }}%2C%20your%20site%20visit%20for%20{{ v.project.name }}%20is%20scheduled%20on%20{{ v.visit_date }}%20at%20{{ v.visit_time }}." target="_blank" class="btn-sm btn-wa"><i class="fab fa-whatsapp"></i></a>
+              {% if v.status == 'pending' %}
+              <button class="btn-sm btn-confirm" onclick="updateVisit({{ v.id }},'confirmed')">Confirm</button>
+              {% endif %}
+              {% if v.status in 'pending,confirmed' %}
+              <button class="btn-sm btn-complete" onclick="updateVisit({{ v.id }},'completed')">Done</button>
+              <button class="btn-sm btn-cancel" onclick="updateVisit({{ v.id }},'cancelled')">Cancel</button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="10">
+            <div class="empty">
+              <i class="fas fa-calendar-times"></i>
+              <strong>No site visits found</strong><br>
+              <span style="font-size:13px;margin-top:6px;display:block;">When customers book a site visit, it will appear here.</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+function getCookie(n){let v=document.cookie.match('(^|;) ?'+n+'=([^;]*)(;|$)');return v?v[2]:null;}
+
+function updateVisit(id, status) {
+  const labels = {confirmed:'Confirm', completed:'Mark as Done', cancelled:'Cancel'};
+  if (!confirm('Are you sure you want to ' + labels[status] + ' this visit?')) return;
+
+  fetch(`/plots/agent/site-visits/${id}/update/`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+    body: JSON.stringify({status})
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      showToast('✅ Visit ' + status + '!');
+      setTimeout(() => location.reload(), 800);
+    }
+  });
+}
+
+function showToast(msg) {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;top:80px;right:20px;z-index:9999;padding:12px 18px;border-radius:8px;background:#dcfce7;color:#16a34a;font-weight:600;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.1);';
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 3000);
+}
+
+setTimeout(() => { document.querySelectorAll('.al').forEach(el => el.remove()); }, 4000);
+</script>
+
+<div class="mob-nav-overlay" id="mobNavOv" onclick="closeMobNav()"></div>
+<div class="mob-nav-panel" id="mobNavPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <strong style="font-size:.95rem;color:#111;">Menu</strong>
+    <button onclick="closeMobNav()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+  </div>
+  <a href="/plots/agent/dashboard/">🏠 Dashboard</a>
+  <a href="/plots/agent/bookings/">📋 Bookings</a>
+  <a href="/plots/#">🗺 Projects</a>
+  <a href="/plots/agent/enquiries/">📞 Enquiries</a>
+  <a href="/plots/agent/leads/">👥 Sales Leads</a>
+  <a href="/plots/agent/payments/">💰 Payments</a>
+  <a href="/plots/agent/site-visits-dashboard/">📅 Site Visits</a>
+  <a href="/plots/agent/reminders/">🔔 Reminders</a>
+  <a href="/accounts/logout/">🚪 Logout</a>
+</div>
+<script>
+function openMobNav(){document.getElementById("mobNavPanel").classList.add("open");document.getElementById("mobNavOv").classList.add("active");}
+function closeMobNav(){document.getElementById("mobNavPanel").classList.remove("open");document.getElementById("mobNavOv").classList.remove("active");}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobNav();});
+</script>
+
+</body>
+</html>

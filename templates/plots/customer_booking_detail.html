@@ -1,0 +1,525 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Booking {{ booking.booking_number }} – My Portal</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #2575fc;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --grad: linear-gradient(135deg, #0a1628 0%, #1a3a6e 100%);
+        --accent: #e8b84b;
+        --green: #16a34a;
+        --red: #dc2626;
+        --bg: #f5f5f5;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: #1a1a1a;
+        min-height: 100vh;
+      }
+      .topnav {
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        height: 56px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      }
+      .topnav-brand {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.1rem;
+        color: #1a1a1a;
+        text-decoration: none;
+        margin-right: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .topnav-brand span {
+        color: var(--primary);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1.5px solid transparent;
+        font-family: "DM Sans", sans-serif;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-outline {
+        background: #fff;
+        color: #444;
+        border-color: var(--border);
+      }
+      .btn-sm {
+        padding: 5px 12px;
+        font-size: 0.76rem;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .card-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .card-header h4 {
+        margin: 0;
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+      .card-body {
+        padding: 16px 18px;
+      }
+      .tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      .tbl thead th {
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+      }
+      .tbl tbody td {
+        padding: 11px 14px;
+        border-bottom: 1px solid #f8f8f8;
+        vertical-align: middle;
+      }
+      .tbl tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .badge-active,
+      .badge-confirmed {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .badge-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .badge-cancelled {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-completed,
+      .badge-registered {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .badge-token {
+        background: #ede9fe;
+        color: #5b21b6;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 32px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .empty-state i {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        display: block;
+        opacity: 0.3;
+      }
+      @media (max-width: 900px) {
+        .two-col {
+          grid-template-columns: 1fr !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="topnav">
+      <a href="{% url 'plots:sitemap' %}" class="topnav-brand"
+        ><img
+          src="{% static 'images/muabra_logo.jpeg' %}"
+          alt="Muabra City Developers"
+          style="height: 40px; width: auto"
+      /></a>
+      <a href="{% url 'plots:customer_portal' %}" class="btn btn-outline btn-sm"
+        >← My Bookings</a
+      >
+    </nav>
+
+    <div style="padding: 24px; max-width: 900px; margin: 0 auto">
+      <div
+        style="
+          background: var(--grad);
+          border-radius: 16px;
+          padding: 24px 28px;
+          color: #fff;
+          margin-bottom: 20px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+          "
+        >
+          <div>
+            <div style="font-size: 1.4rem; font-weight: 900">
+              {{ booking.booking_number }}
+            </div>
+            <div style="opacity: 0.7; margin-top: 4px">
+              Plot {{ booking.plot.plot_number }} · {{ booking.plot.project.name
+              }}
+            </div>
+            <div style="opacity: 0.6; font-size: 0.8rem; margin-top: 3px">
+              {{ booking.plot.project.location }}
+            </div>
+          </div>
+          <span
+            class="badge badge-{{ booking.status }}"
+            style="font-size: 0.85rem; padding: 6px 16px"
+            >{{ booking.get_status_display }}</span
+          >
+        </div>
+        <div style="margin-top: 20px">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              font-size: 0.8rem;
+              opacity: 0.8;
+              margin-bottom: 6px;
+            "
+          >
+            <span>Payment Progress</span
+            ><span>{{ booking.payment_percentage }}%</span>
+          </div>
+          <div
+            style="
+              background: rgba(255, 255, 255, 0.2);
+              border-radius: 10px;
+              height: 10px;
+              overflow: hidden;
+            "
+          >
+            <div
+              style="width:{{ booking.payment_percentage }}%;height:100%;background:linear-gradient(90deg,#27ae60,var(--accent));border-radius:10px;"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="two-col"
+        style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px"
+      >
+        <div>
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-header"><h4>💰 Payment History</h4></div>
+            {% if payments %}
+            <div style="overflow-x: auto">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Mode</th>
+                    <th>Ref</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for p in payments %}
+                  <tr>
+                    <td>{{ p.payment_date|date:"d M Y" }}</td>
+                    <td>{{ p.get_payment_type_display }}</td>
+                    <td style="font-weight: 700; color: var(--green)">
+                      ₹{{ p.amount|floatformat:0 }}
+                    </td>
+                    <td>
+                      <span
+                        class="badge"
+                        style="background: #eff6ff; color: #2563eb"
+                        >{{ p.get_payment_mode_display }}</span
+                      >
+                    </td>
+                    <td style="font-size: 0.78rem; color: var(--muted)">
+                      {{ p.transaction_ref|default:"—" }}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+              <i class="fas fa-receipt"></i>
+              <p>No payments recorded yet</p>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-header"><h4>📄 Documents</h4></div>
+            <div class="card-body">
+              {% if documents %} {% for doc in documents %}
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  padding: 10px 0;
+                  border-bottom: 1px solid #f3f4f6;
+                "
+              >
+                <div
+                  style="
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 8px;
+                    background: #eef2ff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: var(--primary);
+                  "
+                >
+                  <i class="fas fa-file-pdf"></i>
+                </div>
+                <div style="flex: 1">
+                  <div style="font-weight: 600; font-size: 0.85rem">
+                    {{ doc.title }}
+                  </div>
+                  <div style="font-size: 0.72rem; color: var(--muted)">
+                    {{ doc.get_doc_type_display }} · {{ doc.uploaded_at|date:"d
+                    M Y" }}
+                  </div>
+                </div>
+                <a
+                  href="{{ doc.file.url }}"
+                  target="_blank"
+                  class="btn btn-outline btn-sm"
+                  ><i class="fas fa-download"></i> Download</a
+                >
+              </div>
+              {% endfor %} {% else %}
+              <div class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <p>No documents uploaded yet</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if reminders %}
+          <div class="card">
+            <div class="card-header"><h4>🔔 Upcoming Payments</h4></div>
+            <div class="card-body">
+              {% for rem in reminders %}
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  padding: 10px 0;
+                  border-bottom: 1px solid #f3f4f6;
+                "
+              >
+                <div
+                  style="min-width:90px;font-size:.82rem;font-weight:700;{% if rem.is_overdue %}color:var(--red);{% else %}color:var(--primary);{% endif %}"
+                >
+                  {{ rem.due_date|date:"d M Y" }}{% if rem.is_overdue %}<br /><span
+                    style="font-size: 0.65rem"
+                    >OVERDUE</span
+                  >{% endif %}
+                </div>
+                <div style="flex: 1; font-size: 0.85rem">{{ rem.title }}</div>
+                {% if rem.amount %}
+                <div style="font-weight: 800; color: var(--primary)">
+                  ₹{{ rem.amount|floatformat:0 }}
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom: 16px">
+            <div class="card-header"><h4>💼 Price Summary</h4></div>
+            <div class="card-body" style="font-size: 0.85rem">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 7px 0;
+                  border-bottom: 1px solid #f3f4f6;
+                "
+              >
+                <span style="color: var(--muted)">Base Price</span
+                ><strong>₹{{ booking.agreed_price|floatformat:0 }}</strong>
+              </div>
+              {% if booking.discount %}
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 7px 0;
+                  border-bottom: 1px solid #f3f4f6;
+                "
+              >
+                <span style="color: var(--muted)">Discount</span
+                ><strong style="color: var(--green)"
+                  >-₹{{ booking.discount|floatformat:0 }}</strong
+                >
+              </div>
+              {% endif %} {% if booking.other_charges %}
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 7px 0;
+                  border-bottom: 1px solid #f3f4f6;
+                "
+              >
+                <span style="color: var(--muted)">Other Charges</span
+                ><strong>+₹{{ booking.other_charges|floatformat:0 }}</strong>
+              </div>
+              {% endif %}
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 7px 0;
+                  border-bottom: 1px solid #f3f4f6;
+                "
+              >
+                <span style="color: var(--muted)">Total Payable</span
+                ><strong>₹{{ booking.total_payable|floatformat:0 }}</strong>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 7px 0;
+                  border-bottom: 1px solid #f3f4f6;
+                "
+              >
+                <span style="color: var(--muted)">Amount Paid</span
+                ><strong style="color: var(--green)"
+                  >₹{{ booking.total_paid|floatformat:0 }}</strong
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 10px 0;
+                  font-size: 1rem;
+                "
+              >
+                <span style="font-weight: 700">Balance Due</span
+                ><strong style="color: var(--red)"
+                  >₹{{ booking.balance_due|floatformat:0 }}</strong
+                >
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h4>🏗️ Plot Details</h4></div>
+            <div
+              class="card-body"
+              style="
+                font-size: 0.83rem;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+              "
+            >
+              <div style="display: flex; justify-content: space-between">
+                <span style="color: var(--muted)">Plot No.</span
+                ><strong>{{ booking.plot.plot_number }}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between">
+                <span style="color: var(--muted)">Project</span
+                ><strong>{{ booking.plot.project.name }}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between">
+                <span style="color: var(--muted)">Area</span
+                ><strong>{{ booking.plot.area }} sq.yd</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between">
+                <span style="color: var(--muted)">Facing</span
+                ><strong
+                  >{{ booking.plot.get_facing_display|default:"—" }}</strong
+                >
+              </div>
+              <div style="display: flex; justify-content: space-between">
+                <span style="color: var(--muted)">Dimensions</span
+                ><strong>{{ booking.plot.dimensions|default:"—" }}</strong>
+              </div>
+              {% if booking.agreement_date %}
+              <div style="display: flex; justify-content: space-between">
+                <span style="color: var(--muted)">Agreement</span
+                ><strong>{{ booking.agreement_date|date:"d M Y" }}</strong>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
